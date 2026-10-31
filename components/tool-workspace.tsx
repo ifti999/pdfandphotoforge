@@ -4,6 +4,7 @@ import { ArrowLeft, ChevronRight, LayoutGrid } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { TOOLS, type Tool } from '@/lib/tools'
 import { ToolIcon } from './tool-card'
+import { AdSlot } from './ad-slot'
 import { ResizeImageTool } from './tools/resize-image-tool'
 import { SimulatedTool } from './tools/simulated-tool'
 
@@ -20,7 +21,7 @@ const GROUPS = [
 
 export function ToolWorkspace({ tool, onSelectTool, onHome }: ToolWorkspaceProps) {
   return (
-    <div className="mx-auto flex max-w-7xl gap-8 px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+    <div className="mx-auto flex max-w-screen-2xl gap-8 px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
       <aside className="hidden w-60 shrink-0 lg:block">
         <nav aria-label="Tools" className="sticky top-24 flex flex-col gap-6">
           <button
@@ -97,6 +98,14 @@ export function ToolWorkspace({ tool, onSelectTool, onHome }: ToolWorkspaceProps
         ) : (
           tool.simulated && <SimulatedTool tool={tool} config={tool.simulated} />
         )}
+
+        <AdSlot variant="square" className="mt-10 xl:hidden" />
+      </div>
+
+      <div className="hidden w-[300px] shrink-0 xl:block">
+        <div className="sticky top-24">
+          <AdSlot variant="square" />
+        </div>
       </div>
     </div>
   )
