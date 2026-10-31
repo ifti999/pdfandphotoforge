@@ -7,6 +7,7 @@ import { TOOLS } from '@/lib/tools'
 import type { CategoryFilter } from './site-header'
 import { ToolCard } from './tool-card'
 import { AdSlot } from './ad-slot'
+import { NewsletterStrip } from './newsletter-strip'
 
 const FILTERS: { label: string; value: CategoryFilter }[] = [
   { label: 'All', value: 'all' },
@@ -153,6 +154,10 @@ export function HomeView({
             </li>
           ))}
         </ul>
+
+        <div className="mt-16 border-t border-border pt-12">
+          <NewsletterStrip />
+        </div>
       </section>
     </div>
   )
