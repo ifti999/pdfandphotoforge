@@ -27,10 +27,6 @@ jobs:
         with:
           node-version: "20"
           cache: 'pnpm'
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-        with:
-          static_site_generator: next
       - name: Install dependencies
         run: pnpm install --no-frozen-lockfile
       - name: Build with Next.js
