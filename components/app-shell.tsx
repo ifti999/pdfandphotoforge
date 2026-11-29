@@ -2,6 +2,7 @@
 
 import React, { useState, useSyncExternalStore } from 'react'
 import { getTool } from '@/lib/tools'
+import { ASMRStaticBackground } from '@/components/ui/asmr-background'
 import { ParticleTextEffect } from '@/components/ui/particle-text-effect'
 import { HomeView } from './home-view'
 import { SiteFooter } from './site-footer'
@@ -37,7 +38,8 @@ export function AppShell() {
 
   return React.createElement(
     'div',
-    { className: 'flex min-h-dvh flex-col' },
+    { className: 'relative flex min-h-dvh flex-col' },
+    React.createElement(ASMRStaticBackground, null),
     React.createElement(SiteHeader, {
       isHome: !activeTool,
       category: category,
