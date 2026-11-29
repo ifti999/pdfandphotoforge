@@ -1,7 +1,8 @@
 'use client'
 
-import { useState, useSyncExternalStore } from 'react'
+import React, { useState, useSyncExternalStore } from 'react'
 import { getTool } from '@/lib/tools'
+import { ParticleTextEffect } from '@/components/ui/particle-text-effect'
 import { HomeView } from './home-view'
 import { SiteFooter } from './site-footer'
 import { SiteHeader, type CategoryFilter } from './site-header'
@@ -34,30 +35,39 @@ export function AppShell() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  return (
-    <div className="flex min-h-dvh flex-col">
-      <SiteHeader
-        isHome={!activeTool}
-        category={category}
-        onNavigate={goHome}
-      />
-      <main className="flex-1">
-        {activeTool ? (
-          <ToolWorkspace
-            key={activeTool.id}
-            tool={activeTool}
-            onSelectTool={openTool}
-            onHome={() => goHome('all')}
-          />
-        ) : (
-          <HomeView
-            category={category}
-            onCategoryChange={setCategory}
-            onSelectTool={openTool}
-          />
-        )}
-      </main>
-      <SiteFooter />
-    </div>
+  return React.createElement(
+    'div',
+    { className: 'flex min-h-dvh flex-col' },
+    React.createElement(SiteHeader, {
+      isHome: !activeTool,
+      category: category,
+      onNavigate: goHome,
+    }),
+    React.createElement(
+      'main',
+      { className: 'flex-1' },
+      activeTool
+        ? React.createElement(ToolWorkspace, {
+            key: activeTool.id,
+            tool: activeTool,
+            onSelectTool: openTool,
+            onHome: () => goHome('all'),
+          })
+        : React.createElement(
+            React.Fragment,
+            null,
+            React.createElement(
+              'div',
+              { className: 'mx-auto w-full max-w-6xl px-4 pt-6 sm:px-6' },
+              React.createElement(ParticleTextEffect, null),
+            ),
+            React.createElement(HomeView, {
+              category: category,
+              onCategoryChange: setCategory,
+              onSelectTool: openTool,
+            }),
+          ),
+    ),
+    React.createElement(SiteFooter, null),
   )
 }
