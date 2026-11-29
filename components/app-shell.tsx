@@ -1,4 +1,3 @@
-```ts
 'use client'
 
 import React, { useState, useSyncExternalStore } from 'react'
