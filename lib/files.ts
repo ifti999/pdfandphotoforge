@@ -12,7 +12,7 @@ export function formatBytes(bytes: number) {
     value /= 1024
     unit++
   }
-  return `${value.toFixed(value >= 100 ? 0 : 1)} ${units[unit]}`
+  return `${value.toFixed(value >= 100 ? 0 : 1)} ${units.at(unit)}`
 }
 
 export function getExtension(name: string) {
@@ -98,7 +98,7 @@ async function createTextPdf(title: string, bodyText: string): Promise<Uint8Arra
   const boldFont = await pdf.embedFont(StandardFonts.HelveticaBold)
 
   const paragraphs = bodyText.split(/\n+/)
-  let page = pdf.addPage([612, 792])
+  let page = pdf.addPage()
   let y = 740
 
   page.drawText(title.replace(/[^\x20-\x7E]/g, '?'), {
@@ -115,7 +115,7 @@ async function createTextPdf(title: string, bodyText: string): Promise<Uint8Arra
     const lines = wrapText(safePara, 85)
     for (const line of lines) {
       if (y < 60) {
-        page = pdf.addPage([612, 792])
+        page = pdf.addPage()
         y = 740
       }
       page.drawText(line, {
@@ -167,7 +167,7 @@ export async function processToolFiles({
   apiKey,
   outputSuffix,
 }: ProcessParams): Promise<ProcessResult> {
-  const primary = files[0]
+  const primary = files.at(0)!
   const baseName = getBaseName(primary.name)
 
   // 1. MERGE PDF
@@ -223,8 +223,8 @@ export async function processToolFiles({
     } else {
       for (let i = 0; i < count; i++) {
         const out = await PDFDocument.create()
-        const [page] = await out.copyPages(src, [i])
-        out.addPage(page)
+        const copied = await out.copyPages(src, Array.of(i))
+        copied.forEach((p) => out.addPage(p))
         zip.file(`${baseName}_page_${i + 1}.pdf`, await out.save())
       }
     }
@@ -257,7 +257,7 @@ export async function processToolFiles({
       (optionId === 'draft'
         ? 'DRAFT'
         : optionId === 'copyright'
-          ? `© ${new Date().getFullYear()} PDF&PhotoForge`
+          ? `(c) ${new Date().getFullYear()} PDF&PhotoForge`
           : 'CONFIDENTIAL')
 
     pdf.getPages().forEach((page) => {
@@ -321,8 +321,6 @@ export async function processToolFiles({
       const { x, y, width, height } = page.getMediaBox()
       const dx = width * ratio
       const dy = height * ratio
-      page.setCropBox(x + dx, y + dy, width - dx * 2, height - dy * 2)
-    })
 page.setCropBox(x + dx, y + dy, width - dx * 2, height - dy * 2)
 })
 const bytes = await pdf.save()
@@ -339,7 +337,7 @@ let indices = Array.from({ length: total }, (_, i) => i)
 if (optionId === 'reverse') indices.reverse()
 else if (optionId === 'odd-only') indices = indices.filter((i) => i % 2 === 0)
 else if (optionId === 'even-only') indices = indices.filter((i) => i % 2 === 1)
-if (!indices.length) indices = [0]
+if (!indices.length) indices = Array.of(0)
 const out = await PDFDocument.create()
 const copied = await out.copyPages(src, indices)
 copied.forEach((p) => out.addPage(p))
@@ -442,8 +440,8 @@ const targets =
 optionId === 'every-page'
 ? pages
 : optionId === 'first-page'
-? [pages[0]]
-: [pages[pages.length - 1]]
+? Array.of(pages.at(0)!)
+: Array.of(pages.at(-1)!)
 targets.forEach((page) => {
 const { width } = page.getSize()
 page.drawRectangle({
@@ -464,7 +462,7 @@ color: rgb(0.1, 0.25, 0.65),
 })
 })
 } else {
-const firstPage = pages[0]
+const firstPage = pages.at(0)!
 const { width, height } = firstPage.getSize()
 if (optionId === 'redact') {
 firstPage.drawRectangle({
@@ -518,17 +516,19 @@ filename: ${baseName}${outputSuffix}.pdf,
 }
 // 14. COMPARE PDF
 if (toolId === 'compare-pdf') {
-const pagesA = await extractTextFromPdf(files[0])
-const pagesB = files[1] ? await extractTextFromPdf(files[1]) : []
+const firstFile = files.at(0)!
+const secondFile = files.at(1)
+const pagesA = await extractTextFromPdf(firstFile)
+const pagesB = secondFile ? await extractTextFromPdf(secondFile) : []
 const maxPages = Math.max(pagesA.length, pagesB.length)
 const report: string[] = [
-Document A: ${files[0].name} (${pagesA.length} pages),
-Document B: ${files[1]?.name ?? 'N/A'} (${pagesB.length} pages),
+Document A: ${firstFile.name} (${pagesA.length} pages),
+Document B: ${secondFile?.name ?? 'N/A'} (${pagesB.length} pages),
 '',
 ]
 for (let i = 0; i < maxPages; i++) {
-const a = pagesA[i] ?? '[Missing page]'
-const b = pagesB[i] ?? '[Missing page]'
+const a = pagesA.at(i) ?? '[Missing page]'
+const b = pagesB.at(i) ?? '[Missing page]'
 if (a === b) {
 report.push(Page ${i + 1}: Identical content.)
 } else {
@@ -566,7 +566,7 @@ https://googleapis.com{encodeURIComponent(apiKey.trim())},
 method: 'POST',
 headers: { 'Content-Type': 'application/json' },
 body: JSON.stringify({
-contents: [{ parts: [{ text: prompt }] }],
+contents: Array.of({ parts: Array.of({ text: prompt }) }),
 }),
 },
 )
@@ -575,7 +575,7 @@ throw new Error('Gemini API request failed. Please check your API key and try ag
 }
 const data = await res.json()
 outputText =
-data?.candidates?.[0]?.content?.parts?.[0]?.text || 'No response generated.'
+data?.candidates?.at(0)?.content?.parts?.at(0)?.text || 'No response generated.'
 } else {
 const sentences = fullText
 .split(/(?<=[.!?])\s+/)
