@@ -1,4 +1,3 @@
-```tsx
 'use client'
 
 import { useState } from 'react'
@@ -26,7 +25,7 @@ const TEXT_INPUT_TOOLS: Record<string, { label: string; placeholder: string }> =
 export function SimulatedTool({ tool, config }: { tool: Tool; config: SimulatedConfig }) {
   const [files, setFiles] = useState<File[]>([])
   const [phase, setPhase] = useState<Phase>('select')
-  const [optionId, setOptionId] = useState(config.defaultOption ?? config.options?.[0]?.id)
+  const [optionId, setOptionId] = useState(config.defaultOption ?? config.options?.at(0)?.id)
   const [customText, setCustomText] = useState('')
   const [apiKey, setApiKey] = useState('')
   const [result, setResult] = useState<ProcessResult | null>(null)
@@ -126,7 +125,7 @@ export function SimulatedTool({ tool, config }: { tool: Tool; config: SimulatedC
               <p className="font-mono font-semibold text-foreground">{formatBytes(outputSize)}</p>
             </div>
             <span className="rounded-full bg-success/15 px-2.5 py-1 text-sm font-semibold text-success">
-              {`-${savedPct}%`}
+              -{savedPct}%
             </span>
           </div>
         ) : (
@@ -135,7 +134,7 @@ export function SimulatedTool({ tool, config }: { tool: Tool; config: SimulatedC
             <div>
               <p className="text-sm font-medium text-foreground">{result.filename}</p>
               <p className="text-xs text-muted-foreground">
-                {`${formatBytes(outputSize)} · From ${files.length} file${files.length > 1 ? 's' : ''}`}
+                {formatBytes(outputSize)} · From {files.length} file{files.length > 1 ? 's' : ''}
               </p>
             </div>
           </div>
@@ -254,10 +253,10 @@ export function SimulatedTool({ tool, config }: { tool: Tool; config: SimulatedC
                       selected ? 'border-primary' : 'border-input',
                     )}
                   >
-{selected && }
-
-
-{item.label}
+                    {selected && <span className="size-2.5 rounded-full bg-primary" />}
+                  </span>
+                  <span className="min-w-0 flex-1">
+item.label}
 {item.description}
 
 {item.quality && }
@@ -303,7 +302,7 @@ Runs locally in your browser; your key is never stored on a server.
 function QualityMeter({ level }: { level: number }) {
 return (
 <span className="flex items-end gap-0.5" aria-label={Quality ${level} of 3} role="img">
-{[1, 2, 3].map((bar) => (
+{Array.of(1, 2, 3).map((bar) => (
 <span
 key={bar}
 className={cn(
