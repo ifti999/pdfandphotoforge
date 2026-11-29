@@ -1,3 +1,4 @@
+```tsx
 'use client'
 
 import { useState } from 'react'
@@ -178,7 +179,7 @@ export function SimulatedTool({ tool, config }: { tool: Tool; config: SimulatedC
         <ul className="flex flex-col gap-3">
           {files.map((file, index) => (
             <li
-              key={`${file.name}-${index}`}
+              key={file.name + '-' + index}
               className="flex items-center gap-4 rounded-2xl border border-border bg-card p-4 shadow-xs animate-in fade-in slide-in-from-bottom-2"
             >
               <span className="flex h-14 w-11 shrink-0 items-center justify-center rounded-lg border border-border bg-muted text-[10px] font-bold uppercase text-primary">
@@ -192,7 +193,7 @@ export function SimulatedTool({ tool, config }: { tool: Tool; config: SimulatedC
                 variant="ghost"
                 size="icon"
                 onClick={() => removeFile(index)}
-                aria-label={`Remove ${file.name}`}
+                aria-label={'Remove ' + file.name}
               >
                 <X />
               </Button>
@@ -217,7 +218,7 @@ export function SimulatedTool({ tool, config }: { tool: Tool; config: SimulatedC
       </section>
 
       <section
-        aria-label={`${tool.name} options`}
+        aria-label={tool.name + ' options'}
         className="flex flex-col gap-6 rounded-2xl border border-border bg-card p-5 shadow-xs"
       >
         <div>
@@ -225,7 +226,7 @@ export function SimulatedTool({ tool, config }: { tool: Tool; config: SimulatedC
           <p className="mt-1 text-sm text-muted-foreground">
             {config.options
               ? 'Choose how your file should be processed.'
-              : `${files.length} file${files.length > 1 ? 's' : ''} selected · ${formatBytes(totalSize)}`}
+              : files.length + ' file' + (files.length > 1 ? 's' : '') + ' selected · ' + formatBytes(totalSize)}
           </p>
         </div>
 
@@ -253,10 +254,10 @@ export function SimulatedTool({ tool, config }: { tool: Tool; config: SimulatedC
                       selected ? 'border-primary' : 'border-input',
                     )}
                   >
-                    {selected && <span className="size-2.5 rounded-full bg-primary" />}
-                  </span>
-                  <span className="min-w-0 flex-1">
-item.label}
+{selected && }
+
+
+{item.label}
 {item.description}
 
 {item.quality && }
@@ -301,7 +302,7 @@ Runs locally in your browser; your key is never stored on a server.
 }
 function QualityMeter({ level }: { level: number }) {
 return (
-<span className="flex items-end gap-0.5" aria-label={Quality ${level} of 3} role="img">
+<span className="flex items-end gap-0.5" aria-label={'Quality ' + level + ' of 3'} role="img">
 {Array.of(1, 2, 3).map((bar) => (
 <span
 key={bar}
