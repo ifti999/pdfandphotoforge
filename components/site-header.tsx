@@ -1,81 +1,350 @@
 'use client'
 
-import { LayoutGrid, ShieldCheck } from 'lucide-react'
+import React, { useEffect, useRef, useState } from 'react'
+import { ChevronDown, LayoutGrid, Menu, ShieldCheck, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import type { ToolCategory } from '@/lib/tools'
+import { getTool, type ToolCategory } from '@/lib/tools'
 import { Logo } from './logo'
 import { ThemeToggle } from './theme-toggle'
 
 export type CategoryFilter = 'all' | ToolCategory
 
-const NAV_ITEMS: { label: string; value: CategoryFilter }[] = [
-  { label: 'All Tools', value: 'all' },
-  { label: 'PDF Tools', value: 'pdf' },
-  { label: 'Image Tools', value: 'image' },
-]
-
 type SiteHeaderProps = {
   isHome: boolean
   category: CategoryFilter
   onNavigate: (category: CategoryFilter) => void
+  onSelectTool?: (id: string) => void
 }
 
-export function SiteHeader({ isHome, category, onNavigate }: SiteHeaderProps) {
-  return (
-    <header className="sticky top-0 z-40 border-b border-border/70 bg-background/80 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <button
-          type="button"
-          onClick={() => onNavigate('all')}
-          className="rounded-lg focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-          aria-label="PDF&PhotoForge home"
-        >
-          <Logo />
-        </button>
+const DIRECT_LINKS = [
+  { id: 'merge-pdf', label: 'MERGE PDF' },
+  { id: 'split-pdf', label: 'SPLIT PDF' },
+  { id: 'compress-pdf', label: 'COMPRESS PDF' },
+]
 
-        <nav aria-label="Main" className="hidden md:block">
-          <ul className="flex items-center gap-1 rounded-full border border-border bg-card p-1">
-            {NAV_ITEMS.map((item) => {
-              const active = isHome && category === item.value
-              return (
-                <li key={item.value}>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate(item.value)}
-                    aria-current={active ? 'page' : undefined}
-                    className={cn(
-                      'rounded-full px-4 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
-                      active
-                        ? 'bg-primary text-primary-foreground shadow-sm'
-                        : 'text-muted-foreground hover:text-foreground',
-                    )}
-                  >
-                    {item.label}
-                  </button>
-                </li>
+const CONVERT_GROUPS = [
+  {
+    title: 'CONVERT TO PDF',
+    ids: ['jpg-to-pdf', 'word-to-pdf', 'excel-to-pdf', 'scan-pdf'],
+  },
+  {
+    title: 'CONVERT FROM PDF',
+    ids: ['pdf-to-jpg', 'pdf-to-powerpoint'],
+  },
+]
+
+const ALL_TOOLS_GROUPS = [
+  {
+    title: 'ORGANIZE PDF',
+    ids: ['merge-pdf', 'split-pdf', 'organize-pdf', 'rotate-pdf', 'crop-pdf'],
+  },
+  {
+    title: 'OPTIMIZE & EDIT',
+    ids: ['compress-pdf', 'edit-pdf', 'sign-pdf', 'watermark-pdf', 'page-numbers'],
+  },
+  {
+    title: 'AI & SECURITY',
+    ids: ['ai-summarizer', 'translate-pdf', 'compare-pdf', 'pdf-forms', 'protect-pdf'],
+  },
+  {
+    title: 'IMAGE & CONVERT',
+    ids: ['resize-image', 'jpg-to-pdf', 'pdf-to-jpg', 'word-to-pdf', 'excel-to-pdf', 'pdf-to-powerpoint'],
+  },
+]
+
+export function SiteHeader({ isHome, category, onNavigate, onSelectTool }: SiteHeaderProps) {
+  const [openMenu, setOpenMenu] = useState<'convert' | 'all' | null>(null)
+  const [mobileOpen, setMobileOpen] = useState(false)
+  const navRef = useRef<HTMLDivElement | null>(null)
+
+  useEffect(() => {
+    function handleOutsideClick(e: MouseEvent) {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setOpenMenu(null)
+      }
+    }
+    document.addEventListener('mousedown', handleOutsideClick)
+    return () => document.removeEventListener('mousedown', handleOutsideClick)
+  }, [])
+
+  function openToolById(id: string) {
+    setOpenMenu(null)
+    setMobileOpen(false)
+    if (onSelectTool) {
+      onSelectTool(id)
+    } else {
+      window.location.hash = id
+      window.scrollTo({ top: 0 })
+    }
+  }
+
+  function renderToolButton(id: string) {
+    const tool = getTool(id)
+    if (!tool) return null
+    const Icon = tool.icon
+    return React.createElement(
+      'button',
+      {
+        key: id,
+        type: 'button',
+        onClick: () => openToolById(id),
+        className:
+          'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-semibold tracking-wide text-foreground transition-colors hover:bg-accent hover:text-primary',
+      },
+      React.createElement(
+        'span',
+        {
+          className:
+            'flex size-7 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary',
+        },
+        React.createElement(Icon, { className: 'size-4', 'aria-hidden': 'true' }),
+      ),
+      React.createElement('span', { className: 'truncate' }, tool.name),
+    )
+  }
+
+  return React.createElement(
+    'header',
+    {
+      ref: navRef,
+      className: 'sticky top-0 z-40 border-b border-border/70 bg-background/90 backdrop-blur-xl',
+    },
+    React.createElement(
+      'div',
+      {
+        className:
+          'mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8',
+      },
+      // Left: Brand Logo
+      React.createElement(
+        'button',
+        {
+          type: 'button',
+          onClick: () => {
+            setOpenMenu(null)
+            setMobileOpen(false)
+            onNavigate('all')
+          },
+          className:
+            'shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+          'aria-label': 'PDF&PhotoForge home',
+        },
+        React.createElement(Logo, null),
+      ),
+
+      // Center: iLovePDF-style Desktop Navigation
+      React.createElement(
+        'nav',
+        { 'aria-label': 'Main', className: 'hidden items-center gap-1 lg:flex' },
+        // Direct quick links
+        DIRECT_LINKS.map((link) =>
+          React.createElement(
+            'button',
+            {
+              key: link.id,
+              type: 'button',
+              onClick: () => openToolById(link.id),
+              className:
+                'rounded-lg px-3 py-2 text-xs font-bold tracking-wider text-foreground transition-colors hover:bg-accent hover:text-primary',
+            },
+            link.label,
+          ),
+        ),
+
+        // CONVERT PDF Dropdown
+        React.createElement(
+          'div',
+          {
+            className: 'relative',
+            onMouseEnter: () => setOpenMenu('convert'),
+            onMouseLeave: () => setOpenMenu(null),
+          },
+          React.createElement(
+            'button',
+            {
+              type: 'button',
+              onClick: () => setOpenMenu(openMenu === 'convert' ? null : 'convert'),
+              'aria-expanded': openMenu === 'convert',
+              className: cn(
+                'inline-flex items-center gap-1 rounded-lg px-3 py-2 text-xs font-bold tracking-wider transition-colors hover:bg-accent hover:text-primary',
+                openMenu === 'convert' ? 'bg-accent text-primary' : 'text-foreground',
+              ),
+            },
+            'CONVERT PDF',
+            React.createElement(ChevronDown, {
+              className: cn(
+                'size-3.5 transition-transform duration-200',
+                openMenu === 'convert' ? 'rotate-180' : '',
+              ),
+              'aria-hidden': 'true',
+            }),
+          ),
+          openMenu === 'convert'
+            ? React.createElement(
+                'div',
+                {
+                  className:
+                    'absolute left-0 top-full w-[440px] pt-2 animate-in fade-in slide-in-from-top-1 duration-150',
+                },
+                React.createElement(
+                  'div',
+                  {
+                    className:
+                      'grid grid-cols-2 gap-4 rounded-2xl border border-border bg-card p-4 shadow-xl',
+                  },
+                  CONVERT_GROUPS.map((group) =>
+                    React.createElement(
+                      'div',
+                      { key: group.title, className: 'flex flex-col gap-1' },
+                      React.createElement(
+                        'p',
+                        {
+                          className:
+                            'px-2.5 pb-1.5 text-[11px] font-bold tracking-wider text-muted-foreground',
+                        },
+                        group.title,
+                      ),
+                      group.ids.map((id) => renderToolButton(id)),
+                    ),
+                  ),
+                ),
               )
-            })}
-          </ul>
-        </nav>
+            : null,
+        ),
 
-        <div className="flex items-center gap-2">
-          <span className="hidden items-center gap-1.5 rounded-full bg-success/10 px-3 py-1.5 text-xs font-medium text-success lg:inline-flex">
-            <ShieldCheck className="size-3.5" aria-hidden="true" />
-            Local processing
-          </span>
-          {!isHome && (
-            <button
-              type="button"
-              onClick={() => onNavigate('all')}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted md:hidden"
-            >
-              <LayoutGrid className="size-4" aria-hidden="true" />
-              All Tools
-            </button>
-          )}
-          <ThemeToggle />
-        </div>
-      </div>
-    </header>
-  )
+        // ALL PDF TOOLS Mega-Menu Dropdown
+        React.createElement(
+          'div',
+          {
+            className: 'relative',
+            onMouseEnter: () => setOpenMenu('all'),
+            onMouseLeave: () => setOpenMenu(null),
+          },
+          React.createElement(
+            'button',
+            {
+              type: 'button',
+              onClick: () => setOpenMenu(openMenu === 'all' ? null : 'all'),
+              'aria-expanded': openMenu === 'all',
+              className: cn(
+                'inline-flex items-center gap-1 rounded-lg px-3 py-2 text-xs font-bold tracking-wider transition-colors hover:bg-accent hover:text-primary',
+                openMenu === 'all' ? 'bg-accent text-primary' : 'text-foreground',
+              ),
+            },
+            'ALL TOOLS',
+            React.createElement(ChevronDown, {
+              className: cn(
+                'size-3.5 transition-transform duration-200',
+                openMenu === 'all' ? 'rotate-180' : '',
+              ),
+              'aria-hidden': 'true',
+            }),
+          ),
+          openMenu === 'all'
+            ? React.createElement(
+                'div',
+                {
+                  className:
+                    'absolute right-0 top-full w-[780px] pt-2 animate-in fade-in slide-in-from-top-1 duration-150',
+                },
+                React.createElement(
+                  'div',
+                  {
+                    className:
+                      'grid grid-cols-4 gap-4 rounded-2xl border border-border bg-card p-5 shadow-xl',
+                  },
+                  ALL_TOOLS_GROUPS.map((group) =>
+                    React.createElement(
+                      'div',
+                      { key: group.title, className: 'flex flex-col gap-1' },
+                      React.createElement(
+                        'p',
+                        {
+                          className:
+                            'px-2.5 pb-1.5 text-[11px] font-bold tracking-wider text-muted-foreground',
+                        },
+                        group.title,
+                      ),
+                      group.ids.map((id) => renderToolButton(id)),
+                    ),
+                  ),
+                ),
+              )
+            : null,
+        ),
+      ),
+
+      // Right: Local badge, Theme Toggle & Mobile Menu Button
+      React.createElement(
+        'div',
+        { className: 'flex items-center gap-2' },
+        React.createElement(
+          'span',
+          {
+            className:
+              'hidden items-center gap-1.5 rounded-full bg-success/10 px-3 py-1.5 text-xs font-medium text-success xl:inline-flex',
+          },
+          React.createElement(ShieldCheck, { className: 'size-3.5', 'aria-hidden': 'true' }),
+          'Local processing',
+        ),
+        !isHome
+          ? React.createElement(
+              'button',
+              {
+                type: 'button',
+                onClick: () => onNavigate('all'),
+                className:
+'inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted lg:hidden',
+},
+React.createElement(LayoutGrid, { className: 'size-3.5', 'aria-hidden': 'true' }),
+'All Tools',
+)
+: null,
+React.createElement(ThemeToggle, null),
+React.createElement(
+'button',
+{
+type: 'button',
+onClick: () => setMobileOpen(!mobileOpen),
+'aria-label': 'Toggle tools menu',
+'aria-expanded': mobileOpen,
+className:
+'inline-flex size-9 items-center justify-center rounded-lg border border-border bg-card text-foreground hover:bg-muted lg:hidden',
+},
+mobileOpen
+? React.createElement(X, { className: 'size-4' })
+: React.createElement(Menu, { className: 'size-4' }),
+),
+),
+),
+// Mobile Categorized Drawer
+mobileOpen
+? React.createElement(
+'div',
+{
+className:
+'max-h-[80vh] overflow-y-auto border-t border-border bg-card px-4 py-4 shadow-xl lg:hidden',
+},
+React.createElement(
+'div',
+{ className: 'grid gap-5 sm:grid-cols-2' },
+ALL_TOOLS_GROUPS.map((group) =>
+React.createElement(
+'div',
+{ key: group.title, className: 'flex flex-col gap-1' },
+React.createElement(
+'p',
+{
+className:
+'px-2.5 pb-1 text-[11px] font-bold tracking-wider text-muted-foreground',
+},
+group.title,
+),
+group.ids.map((id) => renderToolButton(id)),
+),
+),
+),
+)
+: null,
+)
 }
