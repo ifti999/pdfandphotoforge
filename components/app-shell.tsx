@@ -1,3 +1,4 @@
+```ts
 'use client'
 
 import React, { useState, useSyncExternalStore } from 'react'
@@ -44,6 +45,7 @@ export function AppShell() {
       isHome: !activeTool,
       category: category,
       onNavigate: goHome,
+      onSelectTool: openTool,
     }),
     React.createElement(
       'main',
