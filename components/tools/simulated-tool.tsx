@@ -1,4 +1,3 @@
-```tsx
 'use client'
 
 import { useState } from 'react'
@@ -254,9 +253,9 @@ export function SimulatedTool({ tool, config }: { tool: Tool; config: SimulatedC
                       selected ? 'border-primary' : 'border-input',
                     )}
                   >
-{selected && }
-
-
+                    {selected && <span className="size-2.5 rounded-full bg-primary" />}
+                  </span>
+                  <span className="min-w-0 flex-1">
 {item.label}
 {item.description}
 
