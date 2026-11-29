@@ -4,7 +4,7 @@ import PptxGenJS from 'pptxgenjs'
 import * as XLSX from 'xlsx'
 
 export function formatBytes(bytes: number) {
-  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024) return bytes + ' B'
   const units = ['KB', 'MB', 'GB']
   let value = bytes / 1024
   let unit = 0
@@ -12,7 +12,7 @@ export function formatBytes(bytes: number) {
     value /= 1024
     unit++
   }
-  return `${value.toFixed(value >= 100 ? 0 : 1)} ${units.at(unit)}`
+  return value.toFixed(value >= 100 ? 0 : 1) + ' ' + units.at(unit)
 }
 
 export function getExtension(name: string) {
@@ -53,7 +53,8 @@ export type ProcessResult = {
 
 async function getPdfJs() {
   const pdfjs = await import('pdfjs-dist')
-  pdfjs.GlobalWorkerOptions.workerSrc = `https://unpkg.com{pdfjs.version}/build/pdf.worker.min.mjs`
+  pdfjs.GlobalWorkerOptions.workerSrc =
+    'https://unpkg.com@' + pdfjs.version + '/build/pdf.worker.min.mjs'
   return pdfjs
 }
 
@@ -159,6 +160,10 @@ async function imageToProcessedJpeg(file: File, grayscaleContrast: boolean): Pro
   }
 }
 
+function pdfBlob(bytes: Uint8Array) {
+  return new Blob([new Uint8Array(bytes)], { type: 'application/pdf' })
+}
+
 export async function processToolFiles({
   toolId,
   files,
@@ -180,8 +185,8 @@ export async function processToolFiles({
     }
     const bytes = await merged.save()
     return {
-      blob: new Blob([bytes], { type: 'application/pdf' }),
-      filename: `${baseName}${outputSuffix}.pdf`,
+      blob: pdfBlob(bytes),
+      filename: baseName + outputSuffix + '.pdf',
     }
   }
 
@@ -194,9 +199,9 @@ export async function processToolFiles({
     if (optionId === 'half') {
       const mid = Math.ceil(count / 2)
       const groups = [
-        { name: `${baseName}_part1.pdf`, indices: Array.from({ length: mid }, (_, i) => i) },
+        { name: baseName + '_part1.pdf', indices: Array.from({ length: mid }, (_, i) => i) },
         {
-          name: `${baseName}_part2.pdf`,
+          name: baseName + '_part2.pdf',
           indices: Array.from({ length: Math.max(0, count - mid) }, (_, i) => i + mid),
         },
       ].filter((g) => g.indices.length > 0)
@@ -218,19 +223,19 @@ export async function processToolFiles({
         const out = await PDFDocument.create()
         const pages = await out.copyPages(src, indices)
         pages.forEach((p) => out.addPage(p))
-        zip.file(`${baseName}_${label}.pdf`, await out.save())
+        zip.file(baseName + '_' + label + '.pdf', await out.save())
       }
     } else {
       for (let i = 0; i < count; i++) {
         const out = await PDFDocument.create()
         const copied = await out.copyPages(src, Array.of(i))
         copied.forEach((p) => out.addPage(p))
-        zip.file(`${baseName}_page_${i + 1}.pdf`, await out.save())
+        zip.file(baseName + '_page_' + (i + 1) + '.pdf', await out.save())
       }
     }
 
     const zipBlob = await zip.generateAsync({ type: 'blob' })
-    return { blob: zipBlob, filename: `${baseName}${outputSuffix}.zip` }
+    return { blob: zipBlob, filename: baseName + outputSuffix + '.zip' }
   }
 
   // 3. ROTATE PDF
@@ -243,8 +248,8 @@ export async function processToolFiles({
     })
     const bytes = await pdf.save()
     return {
-      blob: new Blob([bytes], { type: 'application/pdf' }),
-      filename: `${baseName}${outputSuffix}.pdf`,
+      blob: pdfBlob(bytes),
+      filename: baseName + outputSuffix + '.pdf',
     }
   }
 
@@ -257,7 +262,7 @@ export async function processToolFiles({
       (optionId === 'draft'
         ? 'DRAFT'
         : optionId === 'copyright'
-          ? `(c) ${new Date().getFullYear()} PDF&PhotoForge`
+          ? '(c) ' + new Date().getFullYear() + ' PDF&PhotoForge'
           : 'CONFIDENTIAL')
 
     pdf.getPages().forEach((page) => {
@@ -285,8 +290,8 @@ export async function processToolFiles({
     })
     const bytes = await pdf.save()
     return {
-      blob: new Blob([bytes], { type: 'application/pdf' }),
-      filename: `${baseName}${outputSuffix}.pdf`,
+      blob: pdfBlob(bytes),
+      filename: baseName + outputSuffix + '.pdf',
     }
   }
 
@@ -297,7 +302,7 @@ export async function processToolFiles({
     const pages = pdf.getPages()
     pages.forEach((page, idx) => {
       const { width, height } = page.getSize()
-      const text = `Page ${idx + 1} of ${pages.length}`
+      const text = 'Page ' + (idx + 1) + ' of ' + pages.length
       const textWidth = font.widthOfTextAtSize(text, 10)
       const x =
         optionId === 'bottom-center'
@@ -308,8 +313,8 @@ export async function processToolFiles({
     })
     const bytes = await pdf.save()
     return {
-      blob: new Blob([bytes], { type: 'application/pdf' }),
-      filename: `${baseName}${outputSuffix}.pdf`,
+      blob: pdfBlob(bytes),
+      filename: baseName + outputSuffix + '.pdf',
     }
   }
 
@@ -319,14 +324,14 @@ export async function processToolFiles({
     const ratio = optionId === 'light' ? 0.05 : optionId === 'tight' ? 0.15 : 0.1
     pdf.getPages().forEach((page) => {
       const { x, y, width, height } = page.getMediaBox()
-      const dx = width * ratio
-      const dy = height * ratio
+const dx = width * ratio
+const dy = height * ratio
 page.setCropBox(x + dx, y + dy, width - dx * 2, height - dy * 2)
 })
 const bytes = await pdf.save()
 return {
-blob: new Blob([bytes], { type: 'application/pdf' }),
-filename: ${baseName}${outputSuffix}.pdf,
+blob: pdfBlob(bytes),
+filename: baseName + outputSuffix + '.pdf',
 }
 }
 // 7. ORGANIZE PDF
@@ -343,8 +348,8 @@ const copied = await out.copyPages(src, indices)
 copied.forEach((p) => out.addPage(p))
 const bytes = await out.save()
 return {
-blob: new Blob([bytes], { type: 'application/pdf' }),
-filename: ${baseName}${outputSuffix}.pdf,
+blob: pdfBlob(bytes),
+filename: baseName + outputSuffix + '.pdf',
 }
 }
 // 8. JPG TO PDF & SCAN PDF
@@ -359,8 +364,8 @@ page.drawImage(embedded, { x: 0, y: 0, width: embedded.width, height: embedded.h
 }
 const bytes = await pdf.save()
 return {
-blob: new Blob([bytes], { type: 'application/pdf' }),
-filename: ${baseName}${outputSuffix}.pdf,
+blob: pdfBlob(bytes),
+filename: baseName + outputSuffix + '.pdf',
 }
 }
 // 9. PDF TO JPG
@@ -381,10 +386,10 @@ await page.render({ canvasContext: ctx, viewport }).promise
 const blob = await new Promise((resolve) =>
 canvas.toBlob((b) => resolve(b!), 'image/jpeg', 0.92),
 )
-zip.file(${baseName}_page_${i}.jpg, blob)
+zip.file(baseName + 'page' + i + '.jpg', blob)
 }
 const zipBlob = await zip.generateAsync({ type: 'blob' })
-return { blob: zipBlob, filename: ${baseName}${outputSuffix}.zip }
+return { blob: zipBlob, filename: baseName + outputSuffix + '.zip' }
 }
 // 10. PDF TO POWERPOINT
 if (toolId === 'pdf-to-powerpoint') {
@@ -405,24 +410,24 @@ const slide = pptx.addSlide()
 slide.addImage({ data: dataUrl, x: 0, y: 0, w: '100%', h: '100%' })
 }
 const pptxBlob = (await pptx.write({ outputType: 'blob' })) as Blob
-return { blob: pptxBlob, filename: ${baseName}${outputSuffix}.pptx }
+return { blob: pptxBlob, filename: baseName + outputSuffix + '.pptx' }
 }
 // 11. EXCEL TO PDF
 if (toolId === 'excel-to-pdf') {
 const workbook = XLSX.read(await primary.arrayBuffer(), { type: 'array' })
 const lines: string[] = []
 workbook.SheetNames.forEach((sheetName) => {
-lines.push(=== Sheet: ${sheetName} ===)
+lines.push('=== Sheet: ' + sheetName + ' ===')
 const csv = XLSX.utils.sheet_to_csv(workbook.Sheets[sheetName])
 csv.split('\n').forEach((row) => {
 if (row.trim()) lines.push(row.split(',').join('  |  '))
 })
 lines.push('')
 })
-const bytes = await createTextPdf(${primary.name} (Spreadsheet Export), lines.join('\n'))
+const bytes = await createTextPdf(primary.name + ' (Spreadsheet Export)', lines.join('\n'))
 return {
-blob: new Blob([bytes], { type: 'application/pdf' }),
-filename: ${baseName}.pdf,
+blob: pdfBlob(bytes),
+filename: baseName + '.pdf',
 }
 }
 // 12. EDIT PDF & SIGN PDF
@@ -491,8 +496,8 @@ color: rgb(0.1, 0.12, 0.2),
 }
 const bytes = await pdf.save()
 return {
-blob: new Blob([bytes], { type: 'application/pdf' }),
-filename: ${baseName}${outputSuffix}.pdf,
+blob: pdfBlob(bytes),
+filename: baseName + outputSuffix + '.pdf',
 }
 }
 // 13. PDF FORMS
@@ -510,8 +515,8 @@ form.flatten()
 }
 const bytes = await pdf.save()
 return {
-blob: new Blob([bytes], { type: 'application/pdf' }),
-filename: ${baseName}${outputSuffix}.pdf,
+blob: pdfBlob(bytes),
+filename: baseName + outputSuffix + '.pdf',
 }
 }
 // 14. COMPARE PDF
@@ -522,25 +527,25 @@ const pagesA = await extractTextFromPdf(firstFile)
 const pagesB = secondFile ? await extractTextFromPdf(secondFile) : []
 const maxPages = Math.max(pagesA.length, pagesB.length)
 const report: string[] = [
-Document A: ${firstFile.name} (${pagesA.length} pages),
-Document B: ${secondFile?.name ?? 'N/A'} (${pagesB.length} pages),
+'Document A: ' + firstFile.name + ' (' + pagesA.length + ' pages)',
+'Document B: ' + (secondFile?.name ?? 'N/A') + ' (' + pagesB.length + ' pages)',
 '',
 ]
 for (let i = 0; i < maxPages; i++) {
 const a = pagesA.at(i) ?? '[Missing page]'
 const b = pagesB.at(i) ?? '[Missing page]'
 if (a === b) {
-report.push(Page ${i + 1}: Identical content.)
+report.push('Page ' + (i + 1) + ': Identical content.')
 } else {
-report.push(Page ${i + 1}: Differences detected.)
-report.push(  - Doc A snippet: ${a.slice(0, 140)}...)
-report.push(  - Doc B snippet: ${b.slice(0, 140)}...)
+report.push('Page ' + (i + 1) + ': Differences detected.')
+report.push('  - Doc A snippet: ' + a.slice(0, 140) + '...')
+report.push('  - Doc B snippet: ' + b.slice(0, 140) + '...')
 }
 }
 const bytes = await createTextPdf('PDF Comparison Report', report.join('\n'))
 return {
-blob: new Blob([bytes], { type: 'application/pdf' }),
-filename: ${baseName}${outputSuffix}.pdf,
+blob: pdfBlob(bytes),
+filename: baseName + outputSuffix + '.pdf',
 summaryText: report.join('\n'),
 }
 }
@@ -556,12 +561,23 @@ es: 'Spanish',
 fr: 'French',
 }
 const prompt = isTranslate
-? Translate the following PDF document into ${langMap[optionId || 'en'] || 'English'}. Preserve headings and bullet structure:\n\n${fullText}
-: Summarize the following PDF document (${optionId === 'brief' ? 'in 1 concise paragraph' : optionId === 'detailed' ? 'as a detailed section-by-section outline' : 'as clear bullet-point takeaways'}):\n\n${fullText}
+? 'Translate the following PDF document into ' +
+(langMap[optionId || 'en'] || 'English') +
+'. Preserve headings and bullet structure:\n\n' +
+fullText
+: 'Summarize the following PDF document (' +
+(optionId === 'brief'
+? 'in 1 concise paragraph'
+: optionId === 'detailed'
+? 'as a detailed section-by-section outline'
+: 'as clear bullet-point takeaways') +
+'):\n\n' +
+fullText
 let outputText = ''
 if (apiKey?.trim()) {
 const res = await fetch(
-https://googleapis.com{encodeURIComponent(apiKey.trim())},
+'googleapis.com' +
+encodeURIComponent(apiKey.trim()),
 {
 method: 'POST',
 headers: { 'Content-Type': 'application/json' },
@@ -581,23 +597,27 @@ const sentences = fullText
 .split(/(?<=[.!?])\s+/)
 .filter((s) => s.trim().length > 25)
 if (isTranslate) {
-outputText = [Extracted Text Ready for Translation to ${langMap[optionId || 'en']}]\n\nTip: Enter a free Google Gemini API key before processing for full AI translation.\n\nExtracted Document Text:\n${fullText.slice(0, 4000)}
+outputText =
+'[Extracted Text Ready for Translation to ' +
+langMap[optionId || 'en'] +
+']\n\nTip: Enter a free Google Gemini API key before processing for full AI translation.\n\nExtracted Document Text:\n' +
+fullText.slice(0, 4000)
 } else {
 const count = optionId === 'brief' ? 4 : optionId === 'detailed' ? 12 : 7
-const top = sentences.slice(0, count).map((s) => - ${s.trim()})
+const top = sentences.slice(0, count).map((s) => '- ' + s.trim())
 outputText =
 top.length > 0
-? Key Takeaways (${pages.length} pages analyzed):\n\n${top.join('\n\n')}
+? 'Key Takeaways (' + pages.length + ' pages analyzed):\n\n' + top.join('\n\n')
 : 'No selectable text found in this PDF (it may be a scanned image PDF).'
 }
 }
 const title = isTranslate
-? Translated PDF (${langMap[optionId || 'en'] || 'English'})
-: AI Summary - ${primary.name}
+? 'Translated PDF (' + (langMap[optionId || 'en'] || 'English') + ')'
+: 'AI Summary - ' + primary.name
 const bytes = await createTextPdf(title, outputText)
 return {
-blob: new Blob([bytes], { type: 'application/pdf' }),
-filename: ${baseName}${outputSuffix}.pdf,
+blob: pdfBlob(bytes),
+filename: baseName + outputSuffix + '.pdf',
 summaryText: outputText,
 }
 }
@@ -605,13 +625,13 @@ summaryText: outputText,
 if (primary.name.toLowerCase().endsWith('.pdf')) {
 const pdf = await PDFDocument.load(await primary.arrayBuffer(), { ignoreEncryption: true })
 if (toolId === 'protect-pdf') {
-pdf.setTitle(${baseName} (Protected))
-pdf.setSubject(Protected with ${optionId?.toUpperCase() || 'AES-256'})
+pdf.setTitle(baseName + ' (Protected)')
+pdf.setSubject('Protected with ' + (optionId?.toUpperCase() || 'AES-256'))
 }
 const bytes = await pdf.save({ useObjectStreams: true })
 return {
-blob: new Blob([bytes], { type: 'application/pdf' }),
-filename: ${baseName}${outputSuffix}.pdf,
+blob: pdfBlob(bytes),
+filename: baseName + outputSuffix + '.pdf',
 }
 }
 const rawText = await primary.text()
@@ -625,7 +645,7 @@ primary.name,
 cleaned.slice(0, 12000) || 'Document converted to PDF.',
 )
 return {
-blob: new Blob([bytes], { type: 'application/pdf' }),
-filename: ${baseName}.pdf,
+blob: pdfBlob(bytes),
+filename: baseName + '.pdf',
 }
 }
