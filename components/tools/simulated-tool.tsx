@@ -1,9 +1,15 @@
+```tsx
 'use client'
 
 import { useState } from 'react'
 import { ArrowRight, Check, Download, FileText, Plus, RefreshCw, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { createPlaceholderPdf, downloadBlob, formatBytes, getBaseName } from '@/lib/files'
+import {
+  downloadBlob,
+  formatBytes,
+  processToolFiles,
+  type ProcessResult,
+} from '@/lib/files'
 import type { SimulatedConfig, Tool } from '@/lib/tools'
 import { Button } from '@/components/ui/button'
 import { FileDropzone } from './file-dropzone'
@@ -11,20 +17,29 @@ import { ProcessingView } from './processing-view'
 
 type Phase = 'select' | 'processing' | 'done'
 
+const TEXT_INPUT_TOOLS: Record<string, { label: string; placeholder: string }> = {
+  'sign-pdf': { label: 'Your Signature Name', placeholder: 'e.g. Iftikhar Ahmad' },
+  'watermark-pdf': { label: 'Custom Watermark Text (optional)', placeholder: 'e.g. CONFIDENTIAL' },
+  'edit-pdf': { label: 'Annotation / Header Note', placeholder: 'Type text to stamp on page 1...' },
+}
+
 export function SimulatedTool({ tool, config }: { tool: Tool; config: SimulatedConfig }) {
   const [files, setFiles] = useState<File[]>([])
   const [phase, setPhase] = useState<Phase>('select')
   const [optionId, setOptionId] = useState(config.defaultOption ?? config.options?.[0]?.id)
+  const [customText, setCustomText] = useState('')
+  const [apiKey, setApiKey] = useState('')
+  const [result, setResult] = useState<ProcessResult | null>(null)
+  const [error, setError] = useState<string | null>(null)
 
-  const option = config.options?.find((item) => item.id === optionId)
   const totalSize = files.reduce((sum, file) => sum + file.size, 0)
-  const outputName = files.length
-    ? `${getBaseName(files[0].name)}${config.outputSuffix}.pdf`
-    : 'document.pdf'
-  const needsMultiple = tool.id === 'merge-pdf'
+  const needsMultiple = tool.id === 'merge-pdf' || tool.id === 'compare-pdf'
   const canProcess = files.length > 0 && (!needsMultiple || files.length >= 2)
+  const textPrompt = TEXT_INPUT_TOOLS[tool.id]
+  const isAiTool = tool.id === 'ai-summarizer' || tool.id === 'translate-pdf'
 
   function addFiles(next: File[]) {
+    setError(null)
     setFiles((current) => (config.multiple ? [...current, ...next] : next))
   }
 
@@ -34,31 +49,60 @@ export function SimulatedTool({ tool, config }: { tool: Tool; config: SimulatedC
 
   function reset() {
     setFiles([])
+    setResult(null)
+    setError(null)
     setPhase('select')
   }
 
+  async function startProcessing() {
+    setError(null)
+    setPhase('processing')
+    try {
+      const processed = await processToolFiles({
+        toolId: tool.id,
+        files,
+        optionId,
+        customText,
+        apiKey,
+        outputSuffix: config.outputSuffix,
+      })
+      setResult(processed)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Something went wrong processing your file.')
+      setPhase('select')
+    }
+  }
+
   function download() {
-    const lines = [
-      `Tool: ${tool.name}`,
-      ...(option ? [`Setting: ${option.label}`] : []),
-      `Source files: ${files.map((file) => file.name).join(', ')}`,
-      `Generated: ${new Date().toLocaleString()}`,
-      '',
-      'This is a placeholder output generated locally in your browser.',
-    ]
-    downloadBlob(createPlaceholderPdf(config.successTitle, lines), outputName)
+    if (!result) return
+    downloadBlob(result.blob, result.filename)
   }
 
   if (phase === 'processing') {
-    return <ProcessingView stageLabel={config.stageLabel} onComplete={() => setPhase('done')} />
+    return (
+      <ProcessingView
+        stageLabel={config.stageLabel}
+        onComplete={() => {
+          if (result) setPhase('done')
+        }}
+      />
+    )
   }
 
-  if (phase === 'done') {
-    const estimated = option?.ratio ? Math.round(totalSize * option.ratio) : null
+  if (phase === 'done' && result) {
+    const outputSize = result.blob.size
+    const savedPct =
+      tool.id === 'compress-pdf' && outputSize < totalSize
+        ? Math.max(1, Math.round((1 - outputSize / totalSize) * 100))
+        : null
+
     return (
       <div className="flex flex-col items-center rounded-2xl border border-border bg-card px-6 py-14 text-center shadow-xs animate-in fade-in zoom-in-95 duration-300 sm:py-20">
         <span className="relative flex size-20 items-center justify-center">
-          <span className="absolute inset-0 animate-ping rounded-full bg-success/20 [animation-iteration-count:1]" aria-hidden="true" />
+          <span
+            className="absolute inset-0 animate-ping rounded-full bg-success/20 [animation-iteration-count:1]"
+            aria-hidden="true"
+          />
           <span className="relative flex size-20 items-center justify-center rounded-full bg-success text-success-foreground shadow-lg shadow-success/30">
             <Check className="size-10" strokeWidth={3} aria-hidden="true" />
           </span>
@@ -68,7 +112,7 @@ export function SimulatedTool({ tool, config }: { tool: Tool; config: SimulatedC
         </h2>
         <p className="mt-2 text-muted-foreground">Your file is ready to download.</p>
 
-        {estimated !== null ? (
+        {savedPct !== null ? (
           <div className="mt-8 flex items-center gap-4 rounded-2xl bg-muted/60 px-6 py-4">
             <div>
               <p className="text-xs text-muted-foreground">Before</p>
@@ -79,21 +123,27 @@ export function SimulatedTool({ tool, config }: { tool: Tool; config: SimulatedC
             <ArrowRight className="size-4 text-muted-foreground" aria-hidden="true" />
             <div>
               <p className="text-xs text-muted-foreground">After</p>
-              <p className="font-mono font-semibold text-foreground">{formatBytes(estimated)}</p>
+              <p className="font-mono font-semibold text-foreground">{formatBytes(outputSize)}</p>
             </div>
             <span className="rounded-full bg-success/15 px-2.5 py-1 text-sm font-semibold text-success">
-              {`-${Math.round((1 - option!.ratio!) * 100)}%`}
+              {`-${savedPct}%`}
             </span>
           </div>
         ) : (
           <div className="mt-8 flex items-center gap-3 rounded-2xl bg-muted/60 px-5 py-3.5 text-left">
             <FileText className="size-5 text-primary" aria-hidden="true" />
             <div>
-              <p className="text-sm font-medium text-foreground">{outputName}</p>
+              <p className="text-sm font-medium text-foreground">{result.filename}</p>
               <p className="text-xs text-muted-foreground">
-                {`From ${files.length} file${files.length > 1 ? 's' : ''}`}
+                {`${formatBytes(outputSize)} · From ${files.length} file${files.length > 1 ? 's' : ''}`}
               </p>
             </div>
+          </div>
+        )}
+
+        {result.summaryText && (
+          <div className="mt-6 max-h-60 w-full max-w-2xl overflow-y-auto rounded-2xl border border-border bg-muted/40 p-4 text-left text-sm whitespace-pre-wrap text-foreground">
+            {result.summaryText}
           </div>
         )}
 
@@ -204,49 +254,65 @@ export function SimulatedTool({ tool, config }: { tool: Tool; config: SimulatedC
                       selected ? 'border-primary' : 'border-input',
                     )}
                   >
-                    {selected && <span className="size-2.5 rounded-full bg-primary" />}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-medium text-foreground">{item.label}</span>
-                    <span className="block text-xs text-muted-foreground">{item.description}</span>
-                  </span>
-                  {item.quality && <QualityMeter level={item.quality} />}
-                </button>
-              )
-            })}
-          </div>
-        )}
+{selected && }
 
-        {needsMultiple && files.length < 2 && (
-          <p className="text-sm text-muted-foreground">Add at least one more PDF to merge.</p>
-        )}
 
-        <Button
-          onClick={() => setPhase('processing')}
-          disabled={!canProcess}
-          className="mt-auto h-12 rounded-xl text-base shadow-md shadow-primary/20 hover:bg-primary/90"
-        >
-          {config.actionLabel}
-          <ArrowRight className="size-5" aria-hidden="true" />
-        </Button>
-      </section>
-    </div>
-  )
+{item.label}
+{item.description}
+
+{item.quality && }
+
+)
+})}
+
+)}
+{textPrompt && (
+{textPrompt.label}
+<input
+type="text"
+value={customText}
+onChange={(e) => setCustomText(e.target.value)}
+placeholder={textPrompt.placeholder}
+className="h-10 rounded-xl border border-input bg-background px-3 text-sm text-foreground outline-none focus:border-primary"
+/>
+
+)}
+{isAiTool && (
+Google Gemini API Key (Optional)
+<input
+type="password"
+value={apiKey}
+onChange={(e) => setApiKey(e.target.value)}
+placeholder="AIza... (leave blank for basic mode)"
+className="h-10 rounded-xl border border-input bg-background px-3 text-sm text-foreground outline-none focus:border-primary"
+/>
+Runs locally in your browser; your key is never stored on a server.
+)}
+{needsMultiple && files.length < 2 && (
+{tool.id === 'compare-pdf'
+? 'Add a second PDF file to compare.'
+: 'Add at least one more PDF to merge.'}
+)}
+{error && {error}}
+{config.actionLabel}
+
+
+
+)
 }
-
 function QualityMeter({ level }: { level: number }) {
-  return (
-    <span className="flex items-end gap-0.5" aria-label={`Quality ${level} of 3`} role="img">
-      {[1, 2, 3].map((bar) => (
-        <span
-          key={bar}
-          className={cn(
-            'w-1.5 rounded-sm',
-            bar === 1 ? 'h-2' : bar === 2 ? 'h-3' : 'h-4',
-            bar <= level ? 'bg-primary' : 'bg-muted',
-          )}
-        />
-      ))}
-    </span>
-  )
+return (
+<span className="flex items-end gap-0.5" aria-label={Quality ${level} of 3} role="img">
+{[1, 2, 3].map((bar) => (
+<span
+key={bar}
+className={cn(
+'w-1.5 rounded-sm',
+bar === 1 ? 'h-2' : bar === 2 ? 'h-3' : 'h-4',
+bar <= level ? 'bg-primary' : 'bg-muted',
+)}
+/>
+))}
+
+)
 }
