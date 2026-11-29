@@ -259,7 +259,7 @@ export function SimulatedTool({ tool, config }: { tool: Tool; config: SimulatedC
 {item.label}
 {item.description}
 
-{item.quality && }
+{item.quality && <QualityMeter level={item.quality} />}
 
 )
 })}
