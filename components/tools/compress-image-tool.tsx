@@ -303,7 +303,7 @@ export function CompressImageTool() {
                 <AlertCircle className="w-5 h-5" />
                 <span>
                   Closest achievable size: {compressedSizeKB} KB (outside {minKB}–{maxKB} KB)
-</>
+</span>
 )}
 <a
 href={compressedUrl}
