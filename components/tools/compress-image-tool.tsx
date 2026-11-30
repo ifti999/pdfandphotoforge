@@ -305,7 +305,6 @@ export function CompressImageTool() {
                   Closest achievable size: {compressedSizeKB} KB (outside {minKB}–{maxKB} KB)
 </>
 )}
-{/* Add your  preview tag right below this comment */}
 <a
 href={compressedUrl}
 download={${originalFile?.name.replace(/\.[^/.]+$/, '') || 'image'}_${compressedSizeKB}kb.jpg}
