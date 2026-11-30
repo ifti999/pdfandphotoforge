@@ -1,7 +1,7 @@
 'use client'
 
-import React, { useState, useRef } from 'react'
-import { Upload, Download, RefreshCw, CheckCircle2 } from 'lucide-react'
+import React, { useState, useRef, useEffect } from 'react'
+import { Upload, Download, RefreshCw, CheckCircle2, AlertCircle } from 'lucide-react'
 
 const PRESETS = [
   { label: '10KB – 20KB (Signature)', min: 10, max: 20 },
@@ -14,6 +14,7 @@ export function CompressImageTool() {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [compressedUrl, setCompressedUrl] = useState<string | null>(null)
   const [compressedSizeKB, setCompressedSizeKB] = useState<number | null>(null)
+  const [isWithinRange, setIsWithinRange] = useState<boolean>(true)
   const [minKB, setMinKB] = useState<number>(20)
   const [maxKB, setMaxKB] = useState<number>(50)
   const [isProcessing, setIsProcessing] = useState<boolean>(false)
@@ -21,11 +22,21 @@ export function CompressImageTool() {
 
   const fileInputRef = useRef<HTMLInputElement | null>(null)
 
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl)
+      if (compressedUrl) URL.revokeObjectURL(compressedUrl)
+    }
+  }, [previewUrl, compressedUrl])
+
   const handleFileSelect = (file: File) => {
     if (!file.type.startsWith('image/')) {
       setErrorMsg('Please select a valid JPG, PNG, or WebP image.')
       return
     }
+    if (previewUrl) URL.revokeObjectURL(previewUrl)
+    if (compressedUrl) URL.revokeObjectURL(compressedUrl)
+
     setErrorMsg(null)
     setOriginalFile(file)
     setPreviewUrl(URL.createObjectURL(file))
@@ -34,18 +45,28 @@ export function CompressImageTool() {
   }
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
+    const file = e.target.files?.item(0)
     if (file) handleFileSelect(file)
   }
 
   const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault()
-    const file = e.dataTransfer.files?.[0]
+    const file = e.dataTransfer.files?.item(0)
     if (file) handleFileSelect(file)
+  }
+
+  const normalizeBounds = () => {
+    const validMin = Math.max(5, Math.min(999, minKB || 5))
+    const validMax = Math.max(validMin + 1, Math.min(2000, maxKB || validMin + 10))
+    setMinKB(validMin)
+    setMaxKB(validMax)
+    return { validMin, validMax }
   }
 
   const compressImage = async () => {
     if (!originalFile || !previewUrl) return
+    const { validMin, validMax } = normalizeBounds()
+
     setIsProcessing(true)
     setErrorMsg(null)
 
@@ -71,13 +92,13 @@ export function CompressImageTool() {
         height = Math.round(height * ratio)
       }
 
-      const targetMinBytes = minKB * 1024
-      const targetMaxBytes = maxKB * 1024
+      const targetMinBytes = validMin * 1024
+      const targetMaxBytes = validMax * 1024
 
       let bestBlob: Blob | null = null
       let scaleFactor = 1.0
 
-      for (let pass = 0; pass < 5; pass++) {
+      for (let pass = 0; pass < 6; pass++) {
         canvas.width = Math.max(50, Math.round(width * scaleFactor))
         canvas.height = Math.max(50, Math.round(height * scaleFactor))
 
@@ -103,20 +124,23 @@ export function CompressImageTool() {
             high = mid
             if (
               !bestBlob ||
-              Math.abs(blob.size - targetMaxBytes) <
-                Math.abs(bestBlob.size - targetMaxBytes)
+              (bestBlob.size > targetMaxBytes && blob.size < bestBlob.size)
             ) {
               bestBlob = blob
             }
           } else {
             low = mid
-            if (!bestBlob || blob.size <= targetMaxBytes) {
+            if (
+              !bestBlob ||
+              bestBlob.size > targetMaxBytes ||
+              blob.size > bestBlob.size
+            ) {
               bestBlob = blob
             }
           }
         }
 
-        if (bestBlob && bestBlob.size <= targetMaxBytes) {
+        if (bestBlob && bestBlob.size <= targetMaxBytes && bestBlob.size >= targetMinBytes) {
           break
         }
         scaleFactor *= 0.72
@@ -125,8 +149,13 @@ export function CompressImageTool() {
       if (!bestBlob) {
         setErrorMsg('Unable to compress this image to the selected KB range.')
       } else {
+        if (compressedUrl) URL.revokeObjectURL(compressedUrl)
+        const finalKB = Number((bestBlob.size / 1024).toFixed(2))
         setCompressedUrl(URL.createObjectURL(bestBlob))
-        setCompressedSizeKB(Number((bestBlob.size / 1024).toFixed(2)))
+        setCompressedSizeKB(finalKB)
+        setIsWithinRange(
+          bestBlob.size >= targetMinBytes && bestBlob.size <= targetMaxBytes
+        )
       }
     } catch {
       setErrorMsg('Something went wrong while compressing the image.')
@@ -173,9 +202,10 @@ export function CompressImageTool() {
           <input
             type="number"
             min={5}
-            max={maxKB - 1}
+            max={1999}
             value={minKB}
-            onChange={(e) => setMinKB(Math.max(5, Number(e.target.value)))}
+            onChange={(e) => setMinKB(Number(e.target.value))}
+            onBlur={normalizeBounds}
             className="w-full px-3 py-2 rounded-lg border border-border bg-background"
           />
         </div>
@@ -185,10 +215,11 @@ export function CompressImageTool() {
           </label>
           <input
             type="number"
-            min={minKB + 1}
-            max={1000}
+            min={6}
+            max={2000}
             value={maxKB}
-            onChange={(e) => setMaxKB(Math.max(minKB + 1, Number(e.target.value)))}
+            onChange={(e) => setMaxKB(Number(e.target.value))}
+            onBlur={normalizeBounds}
             className="w-full px-3 py-2 rounded-lg border border-border bg-background"
           />
         </div>
@@ -248,30 +279,44 @@ export function CompressImageTool() {
       )}
 
       {compressedUrl && compressedSizeKB !== null && (
-        <div className="p-6 rounded-xl border border-green-500/30 bg-green-500/5 text-center space-y-4">
-          <div className="flex items-center justify-center gap-2 text-green-600 dark:text-green-400 font-semibold">
-            <CheckCircle2 className="w-5 h-5" />
-            <span>Compressed to {compressedSizeKB} KB</span>
-          </div>
+        <div
+          className={`p-6 rounded-xl border text-center space-y-4 ${
+            isWithinRange
+              ? 'border-green-500/30 bg-green-500/5'
+              : 'border-amber-500/40 bg-amber-500/5'
+          }`}
+        >
+          <div
+            className={`flex items-center justify-center gap-2 font-semibold ${
+              isWithinRange
+                ? 'text-green-600 dark:text-green-400'
+                : 'text-amber-600 dark:text-amber-400'
+            }`}
+          >
+            {isWithinRange ? (
+              <>
+                <CheckCircle2 className="w-5 h-5" />
+                <span>Compressed to {compressedSizeKB} KB</span>
+              </>
+            ) : (
+              <>
+                <AlertCircle className="w-5 h-5" />
+                <span>
+                  Closest achievable size: {compressedSizeKB} KB (outside {minKB}–{maxKB} KB)
+</>
+)}
+{/* Add your  preview tag right below this comment */}
+<a
+href={compressedUrl}
+download={${originalFile?.name.replace(/\.[^/.]+$/, '') || 'image'}_${compressedSizeKB}kb.jpg}
+className="inline-flex items-center gap-2 py-2.5 px-6 rounded-xl bg-green-600 text-white font-semibold hover:bg-green-700 transition"
+>
 
-          <img
-            src={compressedUrl}
-            alt="Compressed preview"
-            className="max-h-56 mx-auto rounded-lg border border-border shadow-sm"
-          />
+Download JPG ({compressedSizeKB} KB)
 
-          <div>
-            <a
-              href={compressedUrl}
-              download={`${originalFile?.name.replace(/\.[^/.]+$/, '') || 'image'}_${compressedSizeKB}kb.jpg`}
-              className="inline-flex items-center gap-2 py-2.5 px-6 rounded-xl bg-green-600 text-white font-semibold hover:bg-green-700 transition"
-            >
-              <Download className="w-4 h-4" />
-              Download JPG ({compressedSizeKB} KB)
-            </a>
-          </div>
-        </div>
-      )}
-    </div>
-  )
+
+
+)}
+
+)
 }
