@@ -304,18 +304,21 @@ export function CompressImageTool() {
                 <span>
                   Closest achievable size: {compressedSizeKB} KB (outside {minKB}–{maxKB} KB)
 </span>
+              </>                
 )}
+          </div>
+        <div>
 <a
 href={compressedUrl}
 download={${originalFile?.name.replace(/\.[^/.]+$/, '') || 'image'}_${compressedSizeKB}kb.jpg}
 className="inline-flex items-center gap-2 py-2.5 px-6 rounded-xl bg-green-600 text-white font-semibold hover:bg-green-700 transition"
 >
 
-Download JPG ({compressedSizeKB} KB)
-
-
-
-)}
-
+            Download JPG ({compressedSizeKB} KB)
+          </a>
+        </div>
+      </div>
+    )}
+  </div>
 )
 }
