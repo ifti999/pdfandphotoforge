@@ -310,7 +310,7 @@ export function CompressImageTool() {
         <div>
 <a
 href={compressedUrl}
-download={'${originalFile?.name.replace(/\.[^/.]+$/, '') || 'image'}_${compressedSizeKB}kb.jpg}
+download={(originalFile?.name.replace(/\.[^/.]+$/, '') || 'image') + '_' + compressedSizeKB + 'kb.jpg'}
 className="inline-flex items-center gap-2 py-2.5 px-6 rounded-xl bg-green-600 text-white font-semibold hover:bg-green-700 transition"
 >
 
