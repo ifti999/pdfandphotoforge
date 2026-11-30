@@ -150,9 +150,6 @@ export function HomeView({
           ))}
         </ul>
 
-        <div className="mt-16 border-t border-border pt-12">
-          <NewsletterStrip />
-        </div>
       </section>
     </div>
   )
