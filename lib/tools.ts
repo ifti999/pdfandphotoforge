@@ -15,6 +15,7 @@ import {
   Languages,
   LayoutGrid,
   Merge,
+  Minimize2,
   PenTool,
   Presentation,
   RotateCw,
@@ -55,7 +56,7 @@ export type Tool = {
   icon: LucideIcon
   category: ToolCategory
   badge?: string
-  kind: 'resize' | 'simulated'
+  kind: 'resize' | 'compress-image' | 'simulated'
   simulated?: SimulatedConfig
 }
 
@@ -69,6 +70,16 @@ export const TOOLS: Tool[] = [
     category: 'image',
     badge: 'Popular',
     kind: 'resize',
+  },
+  {
+    id: 'compress-image-20kb-50kb',
+    name: 'Compress Image 20KB–50KB',
+    description:
+      'Shrink JPG and PNG photos to an exact 20KB–50KB file size for exam forms and portals.',
+    icon: Minimize2,
+    category: 'image',
+    badge: 'New',
+    kind: 'compress-image',
   },
   {
     id: 'compress-pdf',
@@ -337,232 +348,3 @@ export const TOOLS: Tool[] = [
     id: 'jpg-to-pdf',
     name: 'JPG to PDF',
     description:
-      'Turn photos and screenshots into a clean, shareable PDF document.',
-    icon: Images,
-    category: 'image',
-    kind: 'simulated',
-    simulated: {
-      accept: ['.jpg', '.jpeg', '.png'],
-      acceptLabel: 'JPG or PNG images',
-      multiple: true,
-      actionLabel: 'Convert to PDF',
-      stageLabel: 'Converting format...',
-      successTitle: 'Your images are now a PDF',
-outputSuffix: '_images',
-},
-},
-{
-id: 'organize-pdf',
-name: 'Organize PDF',
-description:
-'Reorder, duplicate, or delete unwanted pages inside your PDF document.',
-icon: LayoutGrid,
-category: 'pdf',
-kind: 'simulated',
-simulated: {
-accept: ['.pdf'],
-acceptLabel: 'PDF documents up to 100 MB',
-actionLabel: 'Save Organized PDF',
-stageLabel: 'Reordering pages...',
-optionsTitle: 'Quick sort',
-defaultOption: 'reverse',
-options: [
-{ id: 'reverse', label: 'Reverse order', description: 'Flip last page to first' },
-{ id: 'odd-only', label: 'Keep odd pages', description: 'Remove even-numbered pages' },
-{ id: 'even-only', label: 'Keep even pages', description: 'Remove odd-numbered pages' },
-],
-successTitle: 'Your organized PDF is ready',
-outputSuffix: '_organized',
-},
-},
-{
-id: 'scan-pdf',
-name: 'Scan PDF',
-description:
-'Enhance document photos with crisp contrast and convert them into a clean PDF.',
-icon: Camera,
-category: 'pdf',
-kind: 'simulated',
-simulated: {
-accept: ['.jpg', '.jpeg', '.png', '.webp'],
-acceptLabel: 'Camera photos or scanned images',
-multiple: true,
-actionLabel: 'Create Scanned PDF',
-stageLabel: 'Enhancing document scan...',
-optionsTitle: 'Scan filter',
-defaultOption: 'bw',
-options: [
-{ id: 'bw', label: 'Crisp Document (B&W)', description: 'High-contrast text clarity' },
-{ id: 'color', label: 'Enhanced Color', description: 'Brightened original colors' },
-],
-successTitle: 'Your scanned PDF is ready',
-outputSuffix: '_scanned',
-},
-},
-{
-id: 'page-numbers',
-name: 'Page Numbers',
-description:
-'Add clean, customizable page numbering to the header or footer of your PDF.',
-icon: Hash,
-category: 'pdf',
-kind: 'simulated',
-simulated: {
-accept: ['.pdf'],
-acceptLabel: 'PDF documents up to 100 MB',
-actionLabel: 'Add Page Numbers',
-stageLabel: 'Numbering pages...',
-optionsTitle: 'Position',
-defaultOption: 'bottom-center',
-options: [
-{ id: 'bottom-center', label: 'Bottom Center', description: 'Classic centered footer' },
-{ id: 'bottom-right', label: 'Bottom Right', description: 'Right-aligned footer' },
-{ id: 'top-right', label: 'Top Right', description: 'Clean header numbering' },
-],
-successTitle: 'Page numbers added to your PDF',
-outputSuffix: '_numbered',
-},
-},
-{
-id: 'crop-pdf',
-name: 'Crop PDF',
-description:
-'Trim extra white margins and resize visible page boundaries across your PDF.',
-icon: Crop,
-category: 'pdf',
-kind: 'simulated',
-simulated: {
-accept: ['.pdf'],
-acceptLabel: 'PDF documents up to 100 MB',
-actionLabel: 'Crop PDF',
-stageLabel: 'Trimming margins...',
-optionsTitle: 'Margin trim',
-defaultOption: 'medium',
-options: [
-{ id: 'light', label: 'Light Trim (5%)', description: 'Remove thin outer borders' },
-{ id: 'medium', label: 'Medium Trim (10%)', description: 'Standard margin cleanup' },
-{ id: 'tight', label: 'Tight Trim (15%)', description: 'Focus tightly on content' },
-],
-successTitle: 'Your PDF has been cropped',
-outputSuffix: '_cropped',
-},
-},
-{
-id: 'ai-summarizer',
-name: 'AI Summarizer',
-description:
-'Extract key takeaways, bullet points, and executive summaries from long PDFs.',
-icon: Sparkles,
-category: 'pdf',
-badge: 'AI',
-kind: 'simulated',
-simulated: {
-accept: ['.pdf'],
-acceptLabel: 'PDF documents up to 100 MB',
-actionLabel: 'Summarize PDF',
-stageLabel: 'Analyzing document...',
-optionsTitle: 'Summary length',
-defaultOption: 'bullets',
-options: [
-{ id: 'bullets', label: 'Key Bullet Points', description: 'Quick scannable highlights' },
-{ id: 'brief', label: 'Short Paragraph', description: '3–5 sentence overview' },
-{ id: 'detailed', label: 'Detailed Outline', description: 'Section-by-section breakdown' },
-],
-successTitle: 'Your PDF summary is ready',
-outputSuffix: '_summary',
-},
-},
-{
-id: 'translate-pdf',
-name: 'Translate PDF',
-description:
-'Translate PDF text into major world languages while keeping your document clean.',
-icon: Languages,
-category: 'pdf',
-badge: 'AI',
-kind: 'simulated',
-simulated: {
-accept: ['.pdf'],
-acceptLabel: 'PDF documents up to 100 MB',
-actionLabel: 'Translate PDF',
-stageLabel: 'Translating content...',
-optionsTitle: 'Target language',
-defaultOption: 'en',
-options: [
-{ id: 'en', label: 'English', description: 'Translate document to English' },
-{ id: 'hi', label: 'Hindi', description: 'Translate document to Hindi' },
-{ id: 'es', label: 'Spanish', description: 'Translate document to Spanish' },
-{ id: 'fr', label: 'French', description: 'Translate document to French' },
-],
-successTitle: 'Your translated PDF is ready',
-outputSuffix: '_translated',
-},
-},
-{
-id: 'pdf-forms',
-name: 'PDF Forms',
-description:
-'Fill out interactive PDF fields or flatten completed forms so they cannot be altered.',
-icon: FileInput,
-category: 'pdf',
-kind: 'simulated',
-simulated: {
-accept: ['.pdf'],
-acceptLabel: 'Fillable PDF forms up to 100 MB',
-actionLabel: 'Process Form',
-stageLabel: 'Updating form fields...',
-optionsTitle: 'Form action',
-defaultOption: 'flatten',
-options: [
-{ id: 'flatten', label: 'Flatten Form', description: 'Lock filled values permanently' },
-{ id: 'clear', label: 'Reset Fields', description: 'Clear all form inputs to blank' },
-],
-successTitle: 'Your PDF form is ready',
-outputSuffix: '_form',
-},
-},
-{
-id: 'compare-pdf',
-name: 'Compare PDF',
-description:
-'Compare two versions of a PDF side by side to spot text or layout changes.',
-icon: FileDiff,
-category: 'pdf',
-kind: 'simulated',
-simulated: {
-accept: ['.pdf'],
-acceptLabel: 'Select two PDF files to compare',
-multiple: true,
-actionLabel: 'Compare PDFs',
-stageLabel: 'Comparing documents...',
-successTitle: 'Comparison report generated',
-outputSuffix: '_comparison',
-},
-},
-{
-id: 'protect-pdf',
-name: 'Protect PDF',
-description:
-'Encrypt sensitive PDFs so only the right people can open them.',
-icon: FileLock,
-category: 'pdf',
-kind: 'simulated',
-simulated: {
-accept: ['.pdf'],
-acceptLabel: 'PDF documents up to 100 MB',
-actionLabel: 'Protect PDF',
-stageLabel: 'Encrypting document...',
-optionsTitle: 'Encryption strength',
-defaultOption: 'aes256',
-options: [
-{ id: 'aes128', label: 'AES-128', description: 'Broad compatibility' },
-{ id: 'aes256', label: 'AES-256', description: 'Maximum security' },
-],
-successTitle: 'Your PDF is protected',
-outputSuffix: '_protected',
-},
-},
-]
-export function getTool(id: string) {
-return TOOLS.find((tool) => tool.id === id)
-}
