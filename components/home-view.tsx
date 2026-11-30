@@ -57,10 +57,7 @@ export function HomeView({
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_60%_60%_at_50%_0%,color-mix(in_oklch,var(--primary)_14%,transparent),transparent)]"
-      />
-      <div className="relative mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
-        <AdSlot variant="leaderboard" />
-      </div>
+      />  
       <section className="relative mx-auto max-w-3xl px-4 pt-12 pb-10 text-center sm:px-6 sm:pt-16">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground shadow-xs">
           <Sparkles className="size-3.5 text-primary" aria-hidden="true" />
