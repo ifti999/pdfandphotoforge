@@ -6,6 +6,7 @@ import { TOOLS, type Tool } from '@/lib/tools'
 import { ToolIcon } from './tool-card'
 import { AdSlot } from './ad-slot'
 import { ResizeImageTool } from './tools/resize-image-tool'
+import { CompressImageTool } from './tools/compress-image-tool'
 import { SimulatedTool } from './tools/simulated-tool'
 
 type ToolWorkspaceProps = {
@@ -95,6 +96,8 @@ export function ToolWorkspace({ tool, onSelectTool, onHome }: ToolWorkspaceProps
 
         {tool.kind === 'resize' ? (
           <ResizeImageTool />
+        ) : tool.kind === 'compress-image' ? (
+          <CompressImageTool />
         ) : (
           tool.simulated && <SimulatedTool tool={tool} config={tool.simulated} />
         )}
