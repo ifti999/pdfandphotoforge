@@ -8,7 +8,7 @@ export default function AboutUs() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-96 bg-gradient-to-b from-primary/5 via-transparent to-transparent"
       />
-      <SiteHeader isHome={false} category="all" onNavigate={() => { window.location.href = '/' }} />
+      <SiteHeader isHome={false} category="all" onNavigate={() => {}} />
 
       <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-14">
         <a href="/" className="text-sm text-primary hover:underline">← Back to Home</a>
@@ -21,7 +21,7 @@ export default function AboutUs() {
           <p>Born and built in <strong className="text-foreground">Ladakh, India</strong> by <strong className="text-foreground">Iftikhar Hussain</strong>, PDF&amp;PhotoForge works directly in your browser.</p>
           <p>Every tool processes files locally, keeping your documents and photos private.</p>
           <h2 className="pt-2 text-xl font-semibold text-foreground">How PDF&amp;PhotoForge Works</h2>
-          <p>Unlike traditional online tools, PDF&amp;PhotoForge does not upload your sensitive files to unknown cloud servers. Processing happens on your device.</p>
+          <p>Unlike traditional online tools, PDF&amp;PhotoForge does not upload sensitive files to unknown cloud servers.</p>
           <ul className="list-disc space-y-2 pl-6">
             <li><strong className="text-foreground">Complete Privacy:</strong> Files never leave your browser.</li>
             <li><strong className="text-foreground">Instant Speed:</strong> No upload queues or waiting bars.</li>
