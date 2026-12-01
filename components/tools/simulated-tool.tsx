@@ -293,179 +293,176 @@ export function SimulatedTool({ tool, config }: { tool: Tool; config: SimulatedC
           })
         : React.createElement(
             Button,
-{ variant: 'outline', onClick: reset, className: 'h-10 self-start rounded-xl' },
-React.createElement(Plus, { 'aria-hidden': 'true' }),
-'Choose a different file',
-),
-),
-React.createElement(
-'section',
-{
-'aria-label': tool.name + ' options',
-className: 'flex flex-col gap-6 rounded-2xl border border-border bg-card p-5 shadow-xs',
-},
-React.createElement(
-'div',
-null,
-React.createElement(
-'h2',
-{ className: 'font-semibold text-foreground' },
-config.optionsTitle ?? 'Ready to go',
-),
-React.createElement(
-'p',
-{ className: 'mt-1 text-sm text-muted-foreground' },
-config.options
-? 'Choose how your file should be processed.'
-: files.length +
-' file' +
-(files.length > 1 ? 's' : '') +
-' selected · ' +
-formatBytes(totalSize),
-),
-),
-config.options
-? React.createElement(
-'div',
-{
-role: 'radiogroup',
-'aria-label': config.optionsTitle,
-className: 'flex flex-col gap-2.5',
-},
-config.options.map((item) => {
-const selected = item.id === optionId
-return React.createElement(
-'button',
-{
-key: item.id,
-type: 'button',
-role: 'radio',
-'aria-checked': selected,
-onClick: () => setOptionId(item.id),
-className: cn(
-'flex items-center gap-3 rounded-xl border p-3.5 text-left transition-all focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
-selected
-? 'border-primary bg-accent/60 shadow-sm'
-: 'border-border hover:border-primary/40',
-),
-},
-React.createElement(
-'span',
-{
-className: cn(
-'flex size-5 shrink-0 items-center justify-center rounded-full border-2',
-selected ? 'border-primary' : 'border-input',
-),
-},
-selected
-? React.createElement('span', { className: 'size-2.5 rounded-full bg-primary' })
-: null,
-),
-React.createElement(
-'span',
-{ className: 'min-w-0 flex-1' },
-React.createElement(
-'span',
-{ className: 'block text-sm font-medium text-foreground' },
-item.label,
-),
-React.createElement(
-'span',
-{ className: 'block text-xs text-muted-foreground' },
-item.description,
-),
-),
-item.quality ? React.createElement(QualityMeter, { level: item.quality }) : null,
-)
-}),
-)
-: null,
-textPrompt
-? React.createElement(
-'div',
-{ className: 'flex flex-col gap-1.5' },
-React.createElement(
-'label',
-{ className: 'text-xs font-medium text-foreground' },
-textPrompt.label,
-),
-React.createElement('input', {
-type: 'text',
-value: customText,
-onChange: (e: React.ChangeEvent) => setCustomText(e.target.value),
-placeholder: textPrompt.placeholder,
-className:
-'h-10 rounded-xl border border-input bg-background px-3 text-sm text-foreground outline-none focus:border-primary',
-}),
-)
-: null,
-isAiTool
-? React.createElement(
-'div',
-{ className: 'flex flex-col gap-1.5' },
-React.createElement(
-'label',
-{ className: 'text-xs font-medium text-foreground' },
-'Google Gemini API Key (Optional)',
-),
-React.createElement('input', {
-type: 'password',
-value: apiKey,
-onChange: (e: React.ChangeEvent) => setApiKey(e.target.value),
-placeholder: 'AIza... (leave blank for basic mode)',
-className:
-'h-10 rounded-xl border border-input bg-background px-3 text-sm text-foreground outline-none focus:border-primary',
-}),
-React.createElement(
-'p',
-{ className: 'text-[11px] text-muted-foreground' },
-'Runs locally in your browser; your key is never stored on a server.',
-),
-)
-: null,
-needsMultiple && files.length < 2
-? React.createElement(
-'p',
-{ className: 'text-sm text-muted-foreground' },
-tool.id === 'compare-pdf'
-? 'Add a second PDF file to compare.'
-: 'Add at least one more PDF to merge.',
-)
-: null,
-error
-? React.createElement('p', { className: 'text-sm font-medium text-destructive' }, error)
-: null,
-React.createElement(
-Button,
-{
-onClick: startProcessing,
-disabled: !canProcess,
-className:
-'mt-auto h-12 rounded-xl text-base shadow-md shadow-primary/20 hover:bg-primary/90',
-},
-config.actionLabel,
-React.createElement(ArrowRight, { className: 'size-5', 'aria-hidden': 'true' }),
-),
-),
-)
+            { variant: 'outline', onClick: reset, className: 'h-10 self-start rounded-xl' },
+            React.createElement(Plus, { 'aria-hidden': 'true' }),
+            'Choose a different file',
+          ),
+    ),
+    React.createElement(
+      'section',
+      {
+        'aria-label': tool.name + ' options',
+        className: 'flex flex-col gap-6 rounded-2xl border border-border bg-card p-5 shadow-xs',
+      },
+      React.createElement(
+        'div',
+        null,
+        React.createElement(
+          'h2',
+          { className: 'font-semibold text-foreground' },
+          config.optionsTitle ?? 'Ready to go',
+        ),
+        React.createElement(
+          'p',
+          { className: 'mt-1 text-sm text-muted-foreground' },
+          config.options
+            ? 'Choose how your file should be processed.'
+            : files.length +
+                ' file' +
+                (files.length > 1 ? 's' : '') +
+                ' selected · ' +
+                formatBytes(totalSize),
+        ),
+      ),
+      config.options
+        ? React.createElement(
+            'div',
+            {
+              role: 'radiogroup',
+              'aria-label': config.optionsTitle,
+              className: 'flex flex-col gap-2.5',
+            },
+            config.options.map((item) => {
+              const selected = item.id === optionId
+              return React.createElement(
+                'button',
+                {
+                  key: item.id,
+                  type: 'button',
+                  role: 'radio',
+                  'aria-checked': selected,
+                  onClick: () => setOptionId(item.id),
+                  className: cn(
+                    'flex items-center gap-3 rounded-xl border p-3.5 text-left transition-all focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+                    selected ? 'border-primary bg-accent/60 shadow-sm' : 'border-border hover:border-primary/40',
+                  ),
+                },
+                React.createElement(
+                  'span',
+                  {
+                    className: cn(
+                      'flex size-5 shrink-0 items-center justify-center rounded-full border-2',
+                      selected ? 'border-primary' : 'border-input',
+                    ),
+                  },
+                  selected
+                    ? React.createElement('span', { className: 'size-2.5 rounded-full bg-primary' })
+                    : null,
+                ),
+                React.createElement(
+                  'span',
+                  { className: 'min-w-0 flex-1' },
+                  React.createElement(
+                    'span',
+                    { className: 'block text-sm font-medium text-foreground' },
+                    item.label,
+                  ),
+                  React.createElement(
+                    'span',
+                    { className: 'block text-xs text-muted-foreground' },
+                    item.description,
+                  ),
+                ),
+                item.quality ? React.createElement(QualityMeter, { level: item.quality }) : null,
+              )
+            }),
+          )
+        : null,
+      textPrompt
+        ? React.createElement(
+            'div',
+            { className: 'flex flex-col gap-1.5' },
+            React.createElement(
+              'label',
+              { className: 'text-xs font-medium text-foreground' },
+              textPrompt.label,
+            ),
+            React.createElement('input', {
+              type: 'text',
+              value: customText,
+              onChange: (e: React.ChangeEvent<HTMLInputElement>) => setCustomText(e.currentTarget.value),
+              placeholder: textPrompt.placeholder,
+              className:
+                'h-10 rounded-xl border border-input bg-background px-3 text-sm text-foreground outline-none focus:border-primary',
+            }),
+          )
+        : null,
+      isAiTool
+        ? React.createElement(
+            'div',
+            { className: 'flex flex-col gap-1.5' },
+            React.createElement(
+              'label',
+              { className: 'text-xs font-medium text-foreground' },
+              'Google Gemini API Key (Optional)',
+            ),
+            React.createElement('input', {
+              type: 'password',
+              value: apiKey,
+              onChange: (e: React.ChangeEvent<HTMLInputElement>) => setApiKey(e.currentTarget.value),
+              placeholder: 'AIza... (leave blank for basic mode)',
+              className:
+                'h-10 rounded-xl border border-input bg-background px-3 text-sm text-foreground outline-none focus:border-primary',
+            }),
+            React.createElement(
+              'p',
+              { className: 'text-[11px] text-muted-foreground' },
+              'Runs locally in your browser; your key is never stored on a server.',
+            ),
+          )
+        : null,
+      needsMultiple && files.length < 2
+        ? React.createElement(
+            'p',
+            { className: 'text-sm text-muted-foreground' },
+            tool.id === 'compare-pdf'
+              ? 'Add a second PDF file to compare.'
+              : 'Add at least one more PDF to merge.',
+          )
+        : null,
+      error ? React.createElement('p', { className: 'text-sm font-medium text-destructive' }, error) : null,
+      React.createElement(
+        Button,
+        {
+          onClick: startProcessing,
+          disabled: !canProcess,
+          className:
+            'mt-auto h-12 rounded-xl text-base shadow-md shadow-primary/20 hover:bg-primary/90',
+        },
+        config.actionLabel,
+        React.createElement(ArrowRight, { className: 'size-5', 'aria-hidden': 'true' }),
+      ),
+    ),
+  )
 }
+
 function QualityMeter({ level }: { level: number }) {
-return React.createElement(
-'span',
-{
-className: 'flex items-end gap-0.5',
-'aria-label': 'Quality ' + level + ' of 3',
-role: 'img',
-},
-Array.of(1, 2, 3).map((bar) =>
-React.createElement('span', {
-key: bar,
-className: cn(
-'w-1.5 rounded-sm',
-bar === 1 ? 'h-2' : bar === 2 ? 'h-3' : 'h-4',
-bar <= level ? 'bg-primary' : 'bg-muted',
-),
-}),
-),
-)
+  return React.createElement(
+    'span',
+    {
+      className: 'flex items-end gap-0.5',
+      'aria-label': 'Quality ' + level + ' of 3',
+      role: 'img',
+    },
+    Array.of(1, 2, 3).map((bar) =>
+      React.createElement('span', {
+        key: bar,
+        className: cn(
+          'w-1.5 rounded-sm',
+          bar === 1 ? 'h-2' : bar === 2 ? 'h-3' : 'h-4',
+          bar <= level ? 'bg-primary' : 'bg-muted',
+        ),
+      }),
+    ),
+  )
 }

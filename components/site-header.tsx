@@ -10,9 +10,9 @@ import { ThemeToggle } from './theme-toggle'
 export type CategoryFilter = 'all' | ToolCategory
 
 type SiteHeaderProps = {
-  isHome: boolean
-  category: CategoryFilter
-  onNavigate: (category: CategoryFilter) => void
+  isHome?: boolean
+  category?: CategoryFilter
+  onNavigate?: (category: CategoryFilter) => void
   onSelectTool?: (id: string) => void
 }
 
@@ -52,10 +52,23 @@ const ALL_TOOLS_GROUPS = [
   },
 ]
 
-export function SiteHeader({ isHome, category, onNavigate, onSelectTool }: SiteHeaderProps) {
+export function SiteHeader({
+  isHome = false,
+  category = 'all',
+  onNavigate,
+  onSelectTool,
+}: SiteHeaderProps) {
   const [openMenu, setOpenMenu] = useState<'convert' | 'all' | null>(null)
   const [mobileOpen, setMobileOpen] = useState(false)
   const navRef = useRef<HTMLDivElement | null>(null)
+
+  function navigateToCategory(nextCategory: CategoryFilter) {
+    if (onNavigate) {
+      onNavigate(nextCategory)
+    } else {
+      window.location.href = '/'
+    }
+  }
 
   useEffect(() => {
     function handleOutsideClick(e: MouseEvent) {
@@ -73,8 +86,7 @@ export function SiteHeader({ isHome, category, onNavigate, onSelectTool }: SiteH
     if (onSelectTool) {
       onSelectTool(id)
     } else {
-      window.location.hash = id
-      window.scrollTo({ top: 0 })
+      window.location.href = `/tools/${id}/`
     }
   }
 
@@ -115,7 +127,6 @@ export function SiteHeader({ isHome, category, onNavigate, onSelectTool }: SiteH
         className:
           'mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8',
       },
-      // Left: Brand Logo
       React.createElement(
         'button',
         {
@@ -123,7 +134,7 @@ export function SiteHeader({ isHome, category, onNavigate, onSelectTool }: SiteH
           onClick: () => {
             setOpenMenu(null)
             setMobileOpen(false)
-            onNavigate('all')
+            navigateToCategory('all')
           },
           className:
             'shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
@@ -131,12 +142,9 @@ export function SiteHeader({ isHome, category, onNavigate, onSelectTool }: SiteH
         },
         React.createElement(Logo, null),
       ),
-
-      // Center: iLovePDF-style Desktop Navigation
       React.createElement(
         'nav',
         { 'aria-label': 'Main', className: 'hidden items-center gap-1 lg:flex' },
-        // Direct quick links
         DIRECT_LINKS.map((link) =>
           React.createElement(
             'button',
@@ -150,8 +158,6 @@ export function SiteHeader({ isHome, category, onNavigate, onSelectTool }: SiteH
             link.label,
           ),
         ),
-
-        // CONVERT PDF Dropdown
         React.createElement(
           'div',
           {
@@ -211,8 +217,6 @@ export function SiteHeader({ isHome, category, onNavigate, onSelectTool }: SiteH
               )
             : null,
         ),
-
-        // ALL PDF TOOLS Mega-Menu Dropdown
         React.createElement(
           'div',
           {
@@ -273,8 +277,6 @@ export function SiteHeader({ isHome, category, onNavigate, onSelectTool }: SiteH
             : null,
         ),
       ),
-
-      // Right: Local badge, Theme Toggle & Mobile Menu Button
       React.createElement(
         'div',
         { className: 'flex items-center gap-2' },
@@ -292,59 +294,58 @@ export function SiteHeader({ isHome, category, onNavigate, onSelectTool }: SiteH
               'button',
               {
                 type: 'button',
-                onClick: () => onNavigate('all'),
+                onClick: () => navigateToCategory('all'),
                 className:
-'inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted lg:hidden',
-},
-React.createElement(LayoutGrid, { className: 'size-3.5', 'aria-hidden': 'true' }),
-'All Tools',
-)
-: null,
-React.createElement(ThemeToggle, null),
-React.createElement(
-'button',
-{
-type: 'button',
-onClick: () => setMobileOpen(!mobileOpen),
-'aria-label': 'Toggle tools menu',
-'aria-expanded': mobileOpen,
-className:
-'inline-flex size-9 items-center justify-center rounded-lg border border-border bg-card text-foreground hover:bg-muted lg:hidden',
-},
-mobileOpen
-? React.createElement(X, { className: 'size-4' })
-: React.createElement(Menu, { className: 'size-4' }),
-),
-),
-),
-// Mobile Categorized Drawer
-mobileOpen
-? React.createElement(
-'div',
-{
-className:
-'max-h-[80vh] overflow-y-auto border-t border-border bg-card px-4 py-4 shadow-xl lg:hidden',
-},
-React.createElement(
-'div',
-{ className: 'grid gap-5 sm:grid-cols-2' },
-ALL_TOOLS_GROUPS.map((group) =>
-React.createElement(
-'div',
-{ key: group.title, className: 'flex flex-col gap-1' },
-React.createElement(
-'p',
-{
-className:
-'px-2.5 pb-1 text-[11px] font-bold tracking-wider text-muted-foreground',
-},
-group.title,
-),
-group.ids.map((id) => renderToolButton(id)),
-),
-),
-),
-)
-: null,
-)
+                  'inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted lg:hidden',
+              },
+              React.createElement(LayoutGrid, { className: 'size-3.5', 'aria-hidden': 'true' }),
+              'All Tools',
+            )
+          : null,
+        React.createElement(ThemeToggle, null),
+        React.createElement(
+          'button',
+          {
+            type: 'button',
+            onClick: () => setMobileOpen(!mobileOpen),
+            'aria-label': 'Toggle tools menu',
+            'aria-expanded': mobileOpen,
+            className:
+              'inline-flex size-9 items-center justify-center rounded-lg border border-border bg-card text-foreground hover:bg-muted lg:hidden',
+          },
+          mobileOpen
+            ? React.createElement(X, { className: 'size-4' })
+            : React.createElement(Menu, { className: 'size-4' }),
+        ),
+      ),
+    ),
+    mobileOpen
+      ? React.createElement(
+          'div',
+          {
+            className:
+              'max-h-[80vh] overflow-y-auto border-t border-border bg-card px-4 py-4 shadow-xl lg:hidden',
+          },
+          React.createElement(
+            'div',
+            { className: 'grid gap-5 sm:grid-cols-2' },
+            ALL_TOOLS_GROUPS.map((group) =>
+              React.createElement(
+                'div',
+                { key: group.title, className: 'flex flex-col gap-1' },
+                React.createElement(
+                  'p',
+                  {
+                    className:
+                      'px-2.5 pb-1 text-[11px] font-bold tracking-wider text-muted-foreground',
+                  },
+                  group.title,
+                ),
+                group.ids.map((id) => renderToolButton(id)),
+              ),
+            ),
+          ),
+        )
+      : null,
+  )
 }

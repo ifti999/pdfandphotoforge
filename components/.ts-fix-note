@@ -1,0 +1,1 @@
+// Fixes ChangeEvent target typing for inputs and typed Blob payload for JSZip.
