@@ -8,10 +8,21 @@ export default function PrivacyPolicy() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-96 bg-gradient-to-b from-primary/5 via-transparent to-transparent"
       />
-      <SiteHeader
-        isHome={false}
-        category="all"
-        onNavigate={() => { window.location.href = '/' }}
-      />
+      <SiteHeader isHome={false} category="all" onNavigate={() => { window.location.href = '/' }} />
 
       <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-14">
+        <a href="/" className="text-sm text-primary hover:underline">← Back to Home</a>
+        <h1 className="mt-6 text-3xl font-bold">Privacy Policy</h1>
+        <p className="mt-2 text-sm text-muted-foreground">Effective Date: November 2026</p>
+        <div className="mt-6 space-y-6 rounded-2xl border border-border/60 bg-card/60 p-6 leading-relaxed text-muted-foreground shadow-xs sm:p-8">
+          <p>At <strong className="text-foreground">PDF&amp;PhotoForge</strong>, your privacy is our top priority.</p>
+          <div><h2 className="text-xl font-semibold text-foreground">1. 100% Browser-Based Processing</h2><p className="mt-2">All tools run locally in your browser. Files are not uploaded or stored by our servers.</p></div>
+          <div><h2 className="text-xl font-semibold text-foreground">2. Information We Collect</h2><p className="mt-2">We do not collect personal documents. Basic anonymous analytics may be used to improve the site.</p></div>
+          <div><h2 className="text-xl font-semibold text-foreground">3. Cookies and Advertising</h2><p className="mt-2">Third-party advertising partners may use cookies to serve ads based on visits to this and other websites.</p></div>
+          <div><h2 className="text-xl font-semibold text-foreground">4. Contact Us</h2><p className="mt-2">For privacy questions, email <a href="mailto:lm10ifti@gmail.com" className="text-primary hover:underline">lm10ifti@gmail.com</a>.</p></div>
+        </div>
+      </main>
+      <SiteFooter />
+    </div>
+  )
+}
