@@ -22,10 +22,10 @@ export async function generateMetadata({
   }
 
   return {
-    title: `${tool.name} Online Free — 100% Private Browser Tool | PDF&PhotoForge`,
+    title: `${tool.name} Online Free — 100% Private Browser Tool`,
     description: `${tool.description} Runs locally in your web browser with zero file uploads, no sign-ups, and no daily limits.`,
     alternates: {
-      canonical: `https://pdfandphotoforge.com{tool.id}/`,
+      canonical: `/tools/${tool.id}/`,
     },
   }
 }

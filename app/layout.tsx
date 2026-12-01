@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 const FAVICON_SVG =
   'data:image/svg+xml,' +
   encodeURIComponent(
-    '<svg xmlns="http://w3.org" viewBox="0 0 64 64">' +
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
       '<defs>' +
       '<linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
       '<stop offset="0%" stop-color="#3b82f6"/>' +
@@ -32,18 +32,37 @@ const FAVICON_SVG =
   )
 
 export const metadata: Metadata = {
-  title: 'PDF&PhotoForge — Free PDF & Image Tools',
+  metadataBase: new URL('https://www.pdfandphotoforge.com'),
+  title: {
+    default: 'PDF&PhotoForge — Free PDF & Image Tools',
+    template: '%s | PDF&PhotoForge',
+  },
   description:
     'Resize images, compress PDFs, convert Word to PDF and more. 100% free, and files are processed locally in your browser for maximum privacy.',
+  alternates: {
+    canonical: '/',
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'en_US',
+    url: '/',
+    siteName: 'PDF&PhotoForge',
+    title: 'PDF&PhotoForge — Free PDF & Image Tools',
+    description:
+      'Free browser-based PDF and image tools. Process your files privately without uploads or sign-ups.',
+  },
+  twitter: {
+    card: 'summary',
+    title: 'PDF&PhotoForge — Free PDF & Image Tools',
+    description: 'Free private PDF and image tools for everyday tasks.',
+  },
   icons: {
     icon: [
-      {
-        url: FAVICON_SVG,
-        type: 'image/svg+xml',
-      },
+      { url: '/icon-light-32x32.png', type: 'image/png', sizes: '32x32' },
+      { url: FAVICON_SVG, type: 'image/svg+xml' },
     ],
-    shortcut: FAVICON_SVG,
-    apple: FAVICON_SVG,
+    shortcut: '/icon-light-32x32.png',
+    apple: '/apple-icon.png',
   },
 }
 
