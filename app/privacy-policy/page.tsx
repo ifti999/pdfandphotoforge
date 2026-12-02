@@ -8,7 +8,7 @@ export default function PrivacyPolicy() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-96 bg-gradient-to-b from-primary/5 via-transparent to-transparent"
       />
-      <SiteHeader isHome={false} category="all" onNavigate={...} />
+      <SiteHeader />
 
       <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-14">
         <a href="/" className="text-sm text-primary hover:underline">← Back to Home</a>
