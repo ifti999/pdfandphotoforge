@@ -89,11 +89,12 @@ export function SimulatedTool({ tool, config }: { tool: Tool; config: SimulatedC
   }
 
   function handleSignatureUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
+    const input = e.target as HTMLInputElement
+    const file = input.files?.[0]
     if (!file) return
 
-    const url = URL.createObjectURL(file)
-    const img = new Image()
+    const objectUrl = window.URL.createObjectURL(file)
+    const img = new window.Image()
     img.onload = () => {
       const offscreen = document.createElement('canvas')
       offscreen.width = img.width
@@ -115,9 +116,9 @@ export function SimulatedTool({ tool, config }: { tool: Tool; config: SimulatedC
       const transparentPng = offscreen.toDataURL('image/png')
       setUploadedPreview(transparentPng)
       setCustomText(transparentPng)
-      URL.revokeObjectURL(url)
+      window.URL.revokeObjectURL(objectUrl)
     }
-    img.src = url
+    img.src = objectUrl
   }
 
   function switchSignMode(nextMode: SignMode) {
@@ -265,7 +266,6 @@ export function SimulatedTool({ tool, config }: { tool: Tool; config: SimulatedC
         React.createElement(
           'div',
           { role: 'radiogroup', 'aria-label': config.optionsTitle, className: 'flex flex-col gap-2.5' },
-
 config.options.map((item) => {
 const selected = item.id === optionId
 return React.createElement(
@@ -399,8 +399,9 @@ React.createElement('input', {
 type: 'text',
 value: typedSignature,
 onChange: (e: React.ChangeEvent) => {
-setTypedSignature(e.target.value)
-setCustomText(e.target.value)
+const val = (e.target as HTMLInputElement).value
+setTypedSignature(val)
+setCustomText(val)
 },
 placeholder: 'e.g. Iftikhar Ahmad',
 className: 'h-10 rounded-xl border border-input bg-background px-3 text-sm',
@@ -414,7 +415,7 @@ React.createElement('label', { className: 'text-xs font-medium text-foreground' 
 React.createElement('input', {
 type: 'text',
 value: customText,
-onChange: (e: React.ChangeEvent) => setCustomText(e.target.value),
+onChange: (e: React.ChangeEvent) => setCustomText((e.target as HTMLInputElement).value),
 placeholder: textPrompt.placeholder,
 className: 'h-10 rounded-xl border border-input bg-background px-3 text-sm',
 })
@@ -427,7 +428,7 @@ React.createElement('label', { className: 'text-xs font-medium text-foreground' 
 React.createElement('input', {
 type: 'password',
 value: apiKey,
-onChange: (e: React.ChangeEvent) => setApiKey(e.target.value),
+onChange: (e: React.ChangeEvent) => setApiKey((e.target as HTMLInputElement).value),
 placeholder: 'AIza...',
 className: 'h-10 rounded-xl border border-input bg-background px-3 text-sm',
 })
