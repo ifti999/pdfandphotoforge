@@ -259,7 +259,7 @@ canvas.height = viewport.height
 const ctx = canvas.getContext('2d')!
 await page.render({ canvas, canvasContext: ctx, viewport }).promise
 const blob = await new Promise((resolve, reject) => canvas.toBlob((value) => value ? resolve(value) : reject(new Error('Could not create JPG image')), 'image/jpeg', 0.92))
-zip.file(baseName + 'page' + i + '.jpg', blob)
+zip.file(baseName + 'page' + i + '.jpg', blob as Blog)
 }
 return { blob: await zip.generateAsync({ type: 'blob' }), filename: baseName + outputSuffix + '.zip' }
 }
