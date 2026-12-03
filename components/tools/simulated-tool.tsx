@@ -386,7 +386,7 @@ uploadedPreview &&
 React.createElement('div', {
 'aria-label': 'Signature preview',
 className: 'h-16 w-full rounded-xl border border-border bg-white bg-contain bg-center bg-no-repeat p-2',
-style: { backgroundImage: url("${uploadedPreview}") },
+style: { backgroundImage: 'url("' + uploadedPreview + '")' },
 }),
 React.createElement(
 'p',
