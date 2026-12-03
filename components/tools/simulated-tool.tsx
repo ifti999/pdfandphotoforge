@@ -26,7 +26,6 @@ export function SimulatedTool({ tool, config }: { tool: Tool; config: SimulatedC
   const [result, setResult] = useState<ProcessResult | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  // Signature state (for tool.id === 'sign-pdf')
   const [signMode, setSignMode] = useState<SignMode>('draw')
   const [typedSignature, setTypedSignature] = useState('')
   const [uploadedPreview, setUploadedPreview] = useState<string | null>(null)
@@ -39,7 +38,6 @@ export function SimulatedTool({ tool, config }: { tool: Tool; config: SimulatedC
   const textPrompt = TEXT_INPUT_TOOLS[tool.id]
   const isAiTool = tool.id === 'ai-summarizer' || tool.id === 'translate-pdf'
 
-  // --- Signature Canvas Drawing Handlers ---
   function getCanvasCoords(e: React.MouseEvent | React.TouchEvent) {
     const canvas = canvasRef.current!
     const rect = canvas.getBoundingClientRect()
@@ -90,11 +88,11 @@ export function SimulatedTool({ tool, config }: { tool: Tool; config: SimulatedC
     }
   }
 
-  // --- Signature Image Upload (Auto-Removes White Paper Background) ---
   function handleSignatureUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     if (!file) return
 
+    const url = URL.createObjectURL(file)
     const img = new Image()
     img.onload = () => {
       const offscreen = document.createElement('canvas')
@@ -107,7 +105,6 @@ export function SimulatedTool({ tool, config }: { tool: Tool; config: SimulatedC
       const imgData = ctx.getImageData(0, 0, offscreen.width, offscreen.height)
       const data = imgData.data
 
-      // Make white/light paper background transparent
       for (let i = 0; i < data.length; i += 4) {
         if (data[i] > 200 && data[i + 1] > 200 && data[i + 2] > 200) {
           data[i + 3] = 0
@@ -118,8 +115,9 @@ export function SimulatedTool({ tool, config }: { tool: Tool; config: SimulatedC
       const transparentPng = offscreen.toDataURL('image/png')
       setUploadedPreview(transparentPng)
       setCustomText(transparentPng)
+      URL.revokeObjectURL(url)
     }
-    img.src = URL.createObjectURL(file)
+    img.src = url
   }
 
   function switchSignMode(nextMode: SignMode) {
@@ -224,31 +222,34 @@ export function SimulatedTool({ tool, config }: { tool: Tool; config: SimulatedC
           </div>
         )}
 
-        {/* Custom Signature Input (Draw / Upload / Type) */}
         {tool.id === 'sign-pdf' && (
           <div className="flex flex-col gap-3">
             <label className="text-xs font-medium text-foreground">Your Signature</label>
+            <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-muted p-1">
+              <button
+                type="button"
+                onClick={() => switchSignMode('draw')}
 
-<button
-type="button"
-onClick={() => switchSignMode('draw')}
 className={cn('flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium transition', signMode === 'draw' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground')}
 >
- Draw
+
+Draw
 
 <button
 type="button"
 onClick={() => switchSignMode('upload')}
 className={cn('flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium transition', signMode === 'upload' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground')}
 >
- Upload
+
+Upload
 
 <button
 type="button"
 onClick={() => switchSignMode('type')}
 className={cn('flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium transition', signMode === 'type' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground')}
 >
- Type
+
+Type
 
 {signMode === 'draw' && (
 
@@ -256,7 +257,8 @@ className={cn('flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-x
 
 Draw with finger, stylus, or mouse
 
- Clear
+
+Clear
 
 
 
@@ -265,9 +267,11 @@ Draw with finger, stylus, or mouse
 
 
 {uploadedPreview && (
-
-
-
+<div
+aria-label="Signature preview"
+className="h-16 w-full rounded-xl border border-border bg-white bg-contain bg-center bg-no-repeat p-2"
+style={{ backgroundImage: url("${uploadedPreview}") }}
+/>
 )}
 White paper backgrounds are automatically removed.
 )}
