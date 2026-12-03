@@ -164,144 +164,288 @@ export function SimulatedTool({ tool, config }: { tool: Tool; config: SimulatedC
   }
 
   if (phase === 'processing') {
-    return <ProcessingView stageLabel={config.stageLabel} onComplete={() => { if (result) setPhase('done') }} />
+    return React.createElement(ProcessingView, {
+      stageLabel: config.stageLabel,
+      onComplete: () => {
+        if (result) setPhase('done')
+      },
+    })
   }
 
   if (phase === 'done' && result) {
     const outputSize = result.blob.size
-    const savedPct = tool.id === 'compress-pdf' && outputSize < totalSize
-      ? Math.max(1, Math.round((1 - outputSize / totalSize) * 100))
-      : null
+    const savedPct =
+      tool.id === 'compress-pdf' && outputSize < totalSize
+        ? Math.max(1, Math.round((1 - outputSize / totalSize) * 100))
+        : null
 
-    return (
-      <div className="flex flex-col items-center rounded-2xl border border-border bg-card px-6 py-14 text-center shadow-xs sm:py-20">
-        <Check className="size-16 text-success" />
-        <h2 className="mt-8 text-2xl font-semibold tracking-tight text-foreground">{config.successTitle}</h2>
-        <p className="mt-2 text-muted-foreground">Your file is ready to download.</p>
-        {savedPct !== null && <p className="mt-4 text-success">Saved {savedPct}%</p>}
-        {result.summaryText && <pre className="mt-6 max-h-60 w-full max-w-2xl overflow-y-auto rounded-2xl border border-border bg-muted/40 p-4 text-left text-sm whitespace-pre-wrap text-foreground">{result.summaryText}</pre>}
-        <Button onClick={download} className="mt-8 h-14 rounded-2xl px-8"><Download className="size-5" />Download Processed File</Button>
-        <Button variant="ghost" onClick={reset} className="mt-3 h-10 rounded-xl"><RefreshCw />Start over</Button>
-      </div>
+    return React.createElement(
+      'div',
+      { className: 'flex flex-col items-center rounded-2xl border border-border bg-card px-6 py-14 text-center shadow-xs sm:py-20' },
+      React.createElement(Check, { className: 'size-16 text-success' }),
+      React.createElement('h2', { className: 'mt-8 text-2xl font-semibold tracking-tight text-foreground' }, config.successTitle),
+      React.createElement('p', { className: 'mt-2 text-muted-foreground' }, 'Your file is ready to download.'),
+      savedPct !== null && React.createElement('p', { className: 'mt-4 text-success' }, 'Saved ' + savedPct + '%'),
+      result.summaryText &&
+        React.createElement(
+          'pre',
+          { className: 'mt-6 max-h-60 w-full max-w-2xl overflow-y-auto rounded-2xl border border-border bg-muted/40 p-4 text-left text-sm whitespace-pre-wrap text-foreground' },
+          result.summaryText
+        ),
+      React.createElement(
+        Button,
+        { onClick: download, className: 'mt-8 h-14 rounded-2xl px-8' },
+        React.createElement(Download, { className: 'size-5' }),
+        'Download Processed File'
+      ),
+      React.createElement(
+        Button,
+        { variant: 'ghost', onClick: reset, className: 'mt-3 h-10 rounded-xl' },
+        React.createElement(RefreshCw),
+        'Start over'
+      )
     )
   }
 
   if (!files.length) {
-    return <FileDropzone accept={config.accept} acceptLabel={config.acceptLabel} multiple={config.multiple} onFiles={addFiles} />
+    return React.createElement(FileDropzone, {
+      accept: config.accept,
+      acceptLabel: config.acceptLabel,
+      multiple: config.multiple,
+      onFiles: addFiles,
+    })
   }
 
-  return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-      <section aria-label="Selected files" className="flex flex-col gap-4">
-        <ul className="flex flex-col gap-3">
-          {files.map((file, index) => (
-            <li key={file.name + '-' + index} className="flex items-center gap-4 rounded-2xl border border-border bg-card p-4 shadow-xs">
-              <span className="flex h-14 w-11 items-center justify-center rounded-lg border border-border bg-muted text-[10px] font-bold uppercase text-primary">{file.name.split('.').pop()}</span>
-              <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium text-foreground">{file.name}</p><p className="text-xs text-muted-foreground">{formatBytes(file.size)}</p></div>
-              <Button variant="ghost" size="icon" onClick={() => removeFile(index)} aria-label={'Remove ' + file.name}><X /></Button>
-            </li>
-          ))}
-        </ul>
-        {config.multiple
-          ? <FileDropzone compact accept={config.accept} acceptLabel="Add more files" multiple onFiles={addFiles} />
-          : <Button variant="outline" onClick={reset} className="h-10 self-start rounded-xl"><Plus />Choose a different file</Button>}
-      </section>
+  return React.createElement(
+    'div',
+    { className: 'grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]' },
+    React.createElement(
+      'section',
+      { 'aria-label': 'Selected files', className: 'flex flex-col gap-4' },
+      React.createElement(
+        'ul',
+        { className: 'flex flex-col gap-3' },
+        files.map((file, index) =>
+          React.createElement(
+            'li',
+            { key: file.name + '-' + index, className: 'flex items-center gap-4 rounded-2xl border border-border bg-card p-4 shadow-xs' },
+            React.createElement(
+              'span',
+              { className: 'flex h-14 w-11 items-center justify-center rounded-lg border border-border bg-muted text-[10px] font-bold uppercase text-primary' },
+              file.name.split('.').pop()
+            ),
+            React.createElement(
+              'div',
+              { className: 'min-w-0 flex-1' },
+              React.createElement('p', { className: 'truncate text-sm font-medium text-foreground' }, file.name),
+              React.createElement('p', { className: 'text-xs text-muted-foreground' }, formatBytes(file.size))
+            ),
+            React.createElement(
+              Button,
+              { variant: 'ghost', size: 'icon', onClick: () => removeFile(index), 'aria-label': 'Remove ' + file.name },
+              React.createElement(X)
+            )
+          )
+        )
+      ),
+      config.multiple
+        ? React.createElement(FileDropzone, { compact: true, accept: config.accept, acceptLabel: 'Add more files', multiple: true, onFiles: addFiles })
+        : React.createElement(
+            Button,
+            { variant: 'outline', onClick: reset, className: 'h-10 self-start rounded-xl' },
+            React.createElement(Plus),
+            'Choose a different file'
+          )
+    ),
+    React.createElement(
+      'section',
+      { 'aria-label': tool.name + ' options', className: 'flex flex-col gap-6 rounded-2xl border border-border bg-card p-5 shadow-xs' },
+      React.createElement('div', null, React.createElement('h2', { className: 'font-semibold text-foreground' }, config.optionsTitle ?? 'Ready to go')),
+      config.options &&
+        React.createElement(
+          'div',
+          { role: 'radiogroup', 'aria-label': config.optionsTitle, className: 'flex flex-col gap-2.5' },
 
-      <section aria-label={tool.name + ' options'} className="flex flex-col gap-6 rounded-2xl border border-border bg-card p-5 shadow-xs">
-        <div><h2 className="font-semibold text-foreground">{config.optionsTitle ?? 'Ready to go'}</h2></div>
-        {config.options && (
-          <div role="radiogroup" aria-label={config.optionsTitle} className="flex flex-col gap-2.5">
-            {config.options.map((item) => {
-              const selected = item.id === optionId
-              return (
-                <button key={item.id} type="button" role="radio" aria-checked={selected} onClick={() => setOptionId(item.id)} className={cn('flex items-center gap-3 rounded-xl border p-3.5 text-left transition-all', selected ? 'border-primary bg-accent/60' : 'border-border hover:border-primary/40')}>
-                  <span className="min-w-0 flex-1"><span className="block text-sm font-medium text-foreground">{item.label}</span><span className="block text-xs text-muted-foreground">{item.description}</span></span>
-                </button>
-              )
-            })}
-          </div>
-        )}
-
-        {tool.id === 'sign-pdf' && (
-          <div className="flex flex-col gap-3">
-            <label className="text-xs font-medium text-foreground">Your Signature</label>
-            <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-muted p-1">
-              <button
-                type="button"
-                onClick={() => switchSignMode('draw')}
-
-className={cn('flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium transition', signMode === 'draw' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground')}
->
-
-Draw
-
-<button
-type="button"
-onClick={() => switchSignMode('upload')}
-className={cn('flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium transition', signMode === 'upload' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground')}
->
-
-Upload
-
-<button
-type="button"
-onClick={() => switchSignMode('type')}
-className={cn('flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium transition', signMode === 'type' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground')}
->
-
-Type
-
-{signMode === 'draw' && (
-
-
-
-Draw with finger, stylus, or mouse
-
-
-Clear
-
-
-
-)}
-{signMode === 'upload' && (
-
-
-{uploadedPreview && (
-<div
-aria-label="Signature preview"
-className="h-16 w-full rounded-xl border border-border bg-white bg-contain bg-center bg-no-repeat p-2"
-style={{ backgroundImage: url("${uploadedPreview}") }}
-/>
-)}
-White paper backgrounds are automatically removed.
-)}
-{signMode === 'type' && (
-<input
-type="text"
-value={typedSignature}
-onChange={(e: React.ChangeEvent) => {
+config.options.map((item) => {
+const selected = item.id === optionId
+return React.createElement(
+'button',
+{
+key: item.id,
+type: 'button',
+role: 'radio',
+'aria-checked': selected,
+onClick: () => setOptionId(item.id),
+className: cn(
+'flex items-center gap-3 rounded-xl border p-3.5 text-left transition-all',
+selected ? 'border-primary bg-accent/60' : 'border-border hover:border-primary/40'
+),
+},
+React.createElement(
+'span',
+{ className: 'min-w-0 flex-1' },
+React.createElement('span', { className: 'block text-sm font-medium text-foreground' }, item.label),
+React.createElement('span', { className: 'block text-xs text-muted-foreground' }, item.description)
+)
+)
+})
+),
+tool.id === 'sign-pdf' &&
+React.createElement(
+'div',
+{ className: 'flex flex-col gap-3' },
+React.createElement('label', { className: 'text-xs font-medium text-foreground' }, 'Your Signature'),
+React.createElement(
+'div',
+{ className: 'grid grid-cols-3 gap-1.5 rounded-xl bg-muted p-1' },
+React.createElement(
+'button',
+{
+type: 'button',
+onClick: () => switchSignMode('draw'),
+className: cn(
+'flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium transition',
+signMode === 'draw' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'
+),
+},
+React.createElement(PenTool, { className: 'size-3.5' }),
+React.createElement('span', null, 'Draw')
+),
+React.createElement(
+'button',
+{
+type: 'button',
+onClick: () => switchSignMode('upload'),
+className: cn(
+'flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium transition',
+signMode === 'upload' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'
+),
+},
+React.createElement(ImagePlus, { className: 'size-3.5' }),
+React.createElement('span', null, 'Upload')
+),
+React.createElement(
+'button',
+{
+type: 'button',
+onClick: () => switchSignMode('type'),
+className: cn(
+'flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium transition',
+signMode === 'type' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'
+),
+},
+React.createElement(Type, { className: 'size-3.5' }),
+React.createElement('span', null, 'Type')
+)
+),
+signMode === 'draw' &&
+React.createElement(
+'div',
+{ className: 'flex flex-col gap-2' },
+React.createElement('canvas', {
+ref: canvasRef,
+width: 300,
+height: 120,
+onMouseDown: startDraw,
+onMouseMove: draw,
+onMouseUp: stopDraw,
+onMouseLeave: stopDraw,
+onTouchStart: startDraw,
+onTouchMove: draw,
+onTouchEnd: stopDraw,
+className: 'h-28 w-full cursor-crosshair touch-none rounded-xl border border-input bg-white',
+}),
+React.createElement(
+'div',
+{ className: 'flex items-center justify-between' },
+React.createElement('span', { className: 'text-[11px] text-muted-foreground' }, 'Draw with finger, stylus, or mouse'),
+React.createElement(
+'button',
+{
+type: 'button',
+onClick: clearCanvas,
+className: 'inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground',
+},
+React.createElement(Eraser, { className: 'size-3' }),
+' Clear'
+)
+)
+),
+signMode === 'upload' &&
+React.createElement(
+'div',
+{ className: 'flex flex-col gap-2' },
+React.createElement('input', {
+type: 'file',
+accept: 'image/png, image/jpeg, image/webp',
+onChange: handleSignatureUpload,
+className:
+'text-xs text-muted-foreground file:mr-2.5 file:rounded-lg file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-primary-foreground',
+}),
+uploadedPreview &&
+React.createElement('div', {
+'aria-label': 'Signature preview',
+className: 'h-16 w-full rounded-xl border border-border bg-white bg-contain bg-center bg-no-repeat p-2',
+style: { backgroundImage: url("${uploadedPreview}") },
+}),
+React.createElement(
+'p',
+{ className: 'text-[11px] text-muted-foreground' },
+'White paper backgrounds are automatically removed.'
+)
+),
+signMode === 'type' &&
+React.createElement('input', {
+type: 'text',
+value: typedSignature,
+onChange: (e: React.ChangeEvent) => {
 setTypedSignature(e.target.value)
 setCustomText(e.target.value)
-}}
-placeholder="e.g. Iftikhar Ahmad"
-className="h-10 rounded-xl border border-input bg-background px-3 text-sm"
-/>
-)}
-
-)}
-{textPrompt && (
-{textPrompt.label}
-<input type="text" value={customText} onChange={(e: React.ChangeEvent) => setCustomText(e.target.value)} placeholder={textPrompt.placeholder} className="h-10 rounded-xl border border-input bg-background px-3 text-sm" />
-
-)}
-{isAiTool && (
-Google Gemini API Key (Optional)
-<input type="password" value={apiKey} onChange={(e: React.ChangeEvent) => setApiKey(e.target.value)} placeholder="AIza..." className="h-10 rounded-xl border border-input bg-background px-3 text-sm" />
-
-)}
-{needsMultiple && files.length < 2 && {tool.id === 'compare-pdf' ? 'Add a second PDF file to compare.' : 'Add at least one more PDF to merge.'}}
-{error && {error}}
-{config.actionLabel}
-
+},
+placeholder: 'e.g. Iftikhar Ahmad',
+className: 'h-10 rounded-xl border border-input bg-background px-3 text-sm',
+})
+),
+textPrompt &&
+React.createElement(
+'div',
+{ className: 'flex flex-col gap-1.5' },
+React.createElement('label', { className: 'text-xs font-medium text-foreground' }, textPrompt.label),
+React.createElement('input', {
+type: 'text',
+value: customText,
+onChange: (e: React.ChangeEvent) => setCustomText(e.target.value),
+placeholder: textPrompt.placeholder,
+className: 'h-10 rounded-xl border border-input bg-background px-3 text-sm',
+})
+),
+isAiTool &&
+React.createElement(
+'div',
+{ className: 'flex flex-col gap-1.5' },
+React.createElement('label', { className: 'text-xs font-medium text-foreground' }, 'Google Gemini API Key (Optional)'),
+React.createElement('input', {
+type: 'password',
+value: apiKey,
+onChange: (e: React.ChangeEvent) => setApiKey(e.target.value),
+placeholder: 'AIza...',
+className: 'h-10 rounded-xl border border-input bg-background px-3 text-sm',
+})
+),
+needsMultiple &&
+files.length < 2 &&
+React.createElement(
+'p',
+{ className: 'text-sm text-muted-foreground' },
+tool.id === 'compare-pdf' ? 'Add a second PDF file to compare.' : 'Add at least one more PDF to merge.'
+),
+error && React.createElement('p', { className: 'text-sm font-medium text-destructive' }, error),
+React.createElement(
+Button,
+{ onClick: startProcessing, disabled: !canProcess, className: 'mt-auto h-12 rounded-xl' },
+config.actionLabel,
+React.createElement(ArrowRight, { className: 'size-5' })
+)
+)
 )
 }
