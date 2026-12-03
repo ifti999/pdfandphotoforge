@@ -1,7 +1,7 @@
 'use client'
 
-import React, { useState } from 'react'
-import { ArrowRight, Check, Download, FileText, Plus, RefreshCw, X } from 'lucide-react'
+import React, { useRef, useState } from 'react'
+import { ArrowRight, Check, Download, Eraser, ImagePlus, PenTool, Plus, RefreshCw, Type, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { downloadBlob, formatBytes, processToolFiles, type ProcessResult } from '@/lib/files'
 import type { SimulatedConfig, Tool } from '@/lib/tools'
@@ -10,9 +10,9 @@ import { FileDropzone } from './file-dropzone'
 import { ProcessingView } from './processing-view'
 
 type Phase = 'select' | 'processing' | 'done'
+type SignMode = 'draw' | 'upload' | 'type'
 
 const TEXT_INPUT_TOOLS: Record<string, { label: string; placeholder: string }> = {
-  'sign-pdf': { label: 'Your Signature Name', placeholder: 'e.g. Iftikhar Ahmad' },
   'watermark-pdf': { label: 'Custom Watermark Text (optional)', placeholder: 'e.g. CONFIDENTIAL' },
   'edit-pdf': { label: 'Annotation / Header Note', placeholder: 'Type text to stamp on page 1...' },
 }
@@ -26,11 +26,112 @@ export function SimulatedTool({ tool, config }: { tool: Tool; config: SimulatedC
   const [result, setResult] = useState<ProcessResult | null>(null)
   const [error, setError] = useState<string | null>(null)
 
+  // Signature state (for tool.id === 'sign-pdf')
+  const [signMode, setSignMode] = useState<SignMode>('draw')
+  const [typedSignature, setTypedSignature] = useState('')
+  const [uploadedPreview, setUploadedPreview] = useState<string | null>(null)
+  const [isDrawing, setIsDrawing] = useState(false)
+  const canvasRef = useRef<HTMLCanvasElement | null>(null)
+
   const totalSize = files.reduce((sum, file) => sum + file.size, 0)
   const needsMultiple = tool.id === 'merge-pdf' || tool.id === 'compare-pdf'
   const canProcess = files.length > 0 && (!needsMultiple || files.length >= 2)
   const textPrompt = TEXT_INPUT_TOOLS[tool.id]
   const isAiTool = tool.id === 'ai-summarizer' || tool.id === 'translate-pdf'
+
+  // --- Signature Canvas Drawing Handlers ---
+  function getCanvasCoords(e: React.MouseEvent | React.TouchEvent) {
+    const canvas = canvasRef.current!
+    const rect = canvas.getBoundingClientRect()
+    const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX
+    const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY
+    return {
+      x: (clientX - rect.left) * (canvas.width / rect.width),
+      y: (clientY - rect.top) * (canvas.height / rect.height),
+    }
+  }
+
+  function startDraw(e: React.MouseEvent | React.TouchEvent) {
+    const ctx = canvasRef.current?.getContext('2d')
+    if (!ctx) return
+    setIsDrawing(true)
+    const { x, y } = getCanvasCoords(e)
+    ctx.strokeStyle = '#0f172a'
+    ctx.lineWidth = 2.5
+    ctx.lineCap = 'round'
+    ctx.lineJoin = 'round'
+    ctx.beginPath()
+    ctx.moveTo(x, y)
+  }
+
+  function draw(e: React.MouseEvent | React.TouchEvent) {
+    if (!isDrawing) return
+    const ctx = canvasRef.current?.getContext('2d')
+    if (!ctx) return
+    const { x, y } = getCanvasCoords(e)
+    ctx.lineTo(x, y)
+    ctx.stroke()
+  }
+
+  function stopDraw() {
+    if (!isDrawing) return
+    setIsDrawing(false)
+    if (canvasRef.current) {
+      setCustomText(canvasRef.current.toDataURL('image/png'))
+    }
+  }
+
+  function clearCanvas() {
+    const canvas = canvasRef.current
+    const ctx = canvas?.getContext('2d')
+    if (canvas && ctx) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height)
+      setCustomText('')
+    }
+  }
+
+  // --- Signature Image Upload (Auto-Removes White Paper Background) ---
+  function handleSignatureUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    const img = new Image()
+    img.onload = () => {
+      const offscreen = document.createElement('canvas')
+      offscreen.width = img.width
+      offscreen.height = img.height
+      const ctx = offscreen.getContext('2d')
+      if (!ctx) return
+
+      ctx.drawImage(img, 0, 0)
+      const imgData = ctx.getImageData(0, 0, offscreen.width, offscreen.height)
+      const data = imgData.data
+
+      // Make white/light paper background transparent
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i] > 200 && data[i + 1] > 200 && data[i + 2] > 200) {
+          data[i + 3] = 0
+        }
+      }
+      ctx.putImageData(imgData, 0, 0)
+
+      const transparentPng = offscreen.toDataURL('image/png')
+      setUploadedPreview(transparentPng)
+      setCustomText(transparentPng)
+    }
+    img.src = URL.createObjectURL(file)
+  }
+
+  function switchSignMode(nextMode: SignMode) {
+    setSignMode(nextMode)
+    if (nextMode === 'type') {
+      setCustomText(typedSignature)
+    } else if (nextMode === 'upload') {
+      setCustomText(uploadedPreview ?? '')
+    } else {
+      setCustomText(canvasRef.current ? canvasRef.current.toDataURL('image/png') : '')
+    }
+  }
 
   function addFiles(next: File[]) {
     setError(null)
@@ -122,22 +223,81 @@ export function SimulatedTool({ tool, config }: { tool: Tool; config: SimulatedC
             })}
           </div>
         )}
-        {textPrompt && (
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-medium text-foreground">{textPrompt.label}</label>
-            <input type="text" value={customText} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setCustomText(e.target.value)} placeholder={textPrompt.placeholder} className="h-10 rounded-xl border border-input bg-background px-3 text-sm" />
-          </div>
-        )}
-        {isAiTool && (
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-medium text-foreground">Google Gemini API Key (Optional)</label>
-            <input type="password" value={apiKey} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setApiKey(e.target.value)} placeholder="AIza..." className="h-10 rounded-xl border border-input bg-background px-3 text-sm" />
-          </div>
-        )}
-        {needsMultiple && files.length < 2 && <p className="text-sm text-muted-foreground">{tool.id === 'compare-pdf' ? 'Add a second PDF file to compare.' : 'Add at least one more PDF to merge.'}</p>}
-        {error && <p className="text-sm font-medium text-destructive">{error}</p>}
-        <Button onClick={startProcessing} disabled={!canProcess} className="mt-auto h-12 rounded-xl">{config.actionLabel}<ArrowRight className="size-5" /></Button>
-      </section>
-    </div>
-  )
+
+        {/* Custom Signature Input (Draw / Upload / Type) */}
+        {tool.id === 'sign-pdf' && (
+          <div className="flex flex-col gap-3">
+            <label className="text-xs font-medium text-foreground">Your Signature</label>
+
+<button
+type="button"
+onClick={() => switchSignMode('draw')}
+className={cn('flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium transition', signMode === 'draw' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground')}
+>
+ Draw
+
+<button
+type="button"
+onClick={() => switchSignMode('upload')}
+className={cn('flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium transition', signMode === 'upload' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground')}
+>
+ Upload
+
+<button
+type="button"
+onClick={() => switchSignMode('type')}
+className={cn('flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium transition', signMode === 'type' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground')}
+>
+ Type
+
+{signMode === 'draw' && (
+
+
+
+Draw with finger, stylus, or mouse
+
+ Clear
+
+
+
+)}
+{signMode === 'upload' && (
+
+
+{uploadedPreview && (
+
+
+
+)}
+White paper backgrounds are automatically removed.
+)}
+{signMode === 'type' && (
+<input
+type="text"
+value={typedSignature}
+onChange={(e: React.ChangeEvent) => {
+setTypedSignature(e.target.value)
+setCustomText(e.target.value)
+}}
+placeholder="e.g. Iftikhar Ahmad"
+className="h-10 rounded-xl border border-input bg-background px-3 text-sm"
+/>
+)}
+
+)}
+{textPrompt && (
+{textPrompt.label}
+<input type="text" value={customText} onChange={(e: React.ChangeEvent) => setCustomText(e.target.value)} placeholder={textPrompt.placeholder} className="h-10 rounded-xl border border-input bg-background px-3 text-sm" />
+
+)}
+{isAiTool && (
+Google Gemini API Key (Optional)
+<input type="password" value={apiKey} onChange={(e: React.ChangeEvent) => setApiKey(e.target.value)} placeholder="AIza..." className="h-10 rounded-xl border border-input bg-background px-3 text-sm" />
+
+)}
+{needsMultiple && files.length < 2 && {tool.id === 'compare-pdf' ? 'Add a second PDF file to compare.' : 'Add at least one more PDF to merge.'}}
+{error && {error}}
+{config.actionLabel}
+
+)
 }
