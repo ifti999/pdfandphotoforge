@@ -20,7 +20,6 @@ const DIRECT_LINKS = [
   { id: 'merge-pdf', label: 'MERGE PDF' },
   { id: 'split-pdf', label: 'SPLIT PDF' },
   { id: 'compress-pdf', label: 'COMPRESS PDF' },
-  { id: 'resize-image', label: 'IMAGE TOOLS' },
 ]
 
 const CONVERT_GROUPS = [
