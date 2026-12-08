@@ -27,13 +27,27 @@ export function getBaseName(name: string) {
 
 export function downloadBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob)
+  const isIOS =
+    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+
   const anchor = document.createElement('a')
+  anchor.style.display = 'none'
   anchor.href = url
   anchor.download = filename
+  anchor.rel = 'noopener'
   document.body.appendChild(anchor)
   anchor.click()
-  anchor.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
+
+  // Fallback for iOS in-app browsers (WhatsApp, Instagram, etc.) that block a.download
+  if (isIOS && !/Safari/.test(navigator.userAgent)) {
+    window.open(url, '_blank')
+  }
+
+  setTimeout(() => {
+    anchor.remove()
+    URL.revokeObjectURL(url)
+  }, 60000)
 }
 
 export type ProcessParams = {
