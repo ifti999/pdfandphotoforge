@@ -61,7 +61,7 @@ export default async function ToolSlugPage({
       '@context': 'https://schema.org',
       '@type': 'WebApplication',
       name: tool.name,
-      description: tool.description,
+      description: seo.overview,
       url: `https://pdfandphotoforge.com{tool.id}/`,
       applicationCategory: 'UtilitiesApplication',
       operatingSystem: 'Any',
@@ -96,18 +96,19 @@ export default async function ToolSlugPage({
       <section className="mx-auto max-w-4xl px-6 pb-16 pt-6 text-muted-foreground">
         <div className="rounded-2xl border border-border/60 bg-card/60 p-6 sm:p-8">
           <h2 className="text-xl font-bold text-foreground sm:text-2xl">
-            How to Use {tool.name} Free Online (100% Private)
+            About {tool.name} — Private Client-Side Processing
           </h2>
-          <ol className="mt-4 list-decimal space-y-2 pl-6 text-sm leading-relaxed sm:text-base">
-            <li>
-              Choose or drag and drop your files into the <strong>{tool.name}</strong> workspace above.
-            </li>
-            <li>
-              Select your preferred settings—all processing happens directly in your browser with zero server uploads.
-            </li>
-            <li>
-              Click the action button and download your finished file immediately with no watermarks.
-            </li>
+          <p className="mt-3 text-sm leading-relaxed sm:text-base">
+            {seo.overview}
+          </p>
+
+          <h2 className="mt-8 text-xl font-bold text-foreground sm:text-2xl">
+            How to Use {tool.name} Step by Step
+          </h2>
+          <ol className="mt-4 list-decimal space-y-2.5 pl-6 text-sm leading-relaxed sm:text-base">
+            {seo.steps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
           </ol>
 
           <h2 className="mt-8 text-xl font-bold text-foreground sm:text-2xl">
