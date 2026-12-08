@@ -367,7 +367,7 @@ const prompt = isTranslate
 : 'Summarize the following PDF document:\n\n' + fullText
 let outputText = ''
 if (apiKey?.trim()) {
-const res = await fetch('googleapis.com' + encodeURIComponent(apiKey.trim()), {
+const res = await fetch('https://googleapis.com' + encodeURIComponent(apiKey.trim()), {
 method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
 })
 if (!res.ok) throw new Error('Gemini API request failed. Please check your API key and try again.')
