@@ -1372,29 +1372,32 @@ answer:
 },
 }
 export function getToolSeo(tool: Tool): ToolSeoInfo {
-return (
-CUSTOM_TOOL_SEO[tool.id] ?? {
-seoTitle: ${tool.name} Online Free — 100% Private Browser Tool (No Upload),
-overview: tool.description,
-steps: [
-Select your file in the ${tool.name} dropzone above.,
-'Choose your preferred output settings.',
-Click ${tool.name} to process your file locally in your browser.,
-'Download your finished file immediately.',
-],
-keywords: [
-tool.name.toLowerCase(),
-${tool.name.toLowerCase()} online free,
-${tool.name.toLowerCase()} without uploading,
-],
-faqs: [
-{
-question: Is ${tool.name} completely free with no watermarks?,
-answer: Yes. ${tool.name} on PDF&PhotoForge is 100% free, unlimited, and never adds watermarks or requires registration.,
-},
-],
-}
-)
+  return (
+    CUSTOM_TOOL_SEO[tool.id] ?? {
+      seoTitle: tool.name + ' Online Free — 100% Private Browser Tool (No Upload)',
+      overview: tool.description,
+      steps: [
+        'Select your file in the ' + tool.name + ' dropzone above.',
+        'Choose your preferred output settings.',
+        'Click ' + tool.name + ' to process your file locally in your browser.',
+        'Download your finished file immediately.',
+      ],
+      keywords: [
+        tool.name.toLowerCase(),
+        tool.name.toLowerCase() + ' online free',
+        tool.name.toLowerCase() + ' without uploading',
+      ],
+      faqs: [
+        {
+          question: 'Is ' + tool.name + ' completely free with no watermarks?',
+          answer:
+            'Yes. ' +
+            tool.name +
+            ' on PDF&PhotoForge is 100% free, unlimited, and never adds watermarks or requires registration.',
+        },
+      ],
+    }
+  )
 }
 export function getRelatedTools(currentTool: Tool, count = 6): Tool[] {
 const sameCategory = TOOLS.filter(
