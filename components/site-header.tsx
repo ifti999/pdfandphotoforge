@@ -59,7 +59,7 @@ const ALL_TOOLS_GROUPS = [
   },
   {
     title: 'IMAGE & CONVERT',
-    ids: ['resize-image', 'jpg-to-pdf', 'pdf-to-jpg', 'word-to-pdf', 'excel-to-pdf', 'pdf-to-powerpoint'],
+    ids: ['resize-image', 'compress-image-20kb-50kb', 'jpg-to-pdf', 'pdf-to-jpg', 'word-to-pdf', 'excel-to-pdf', 'pdf-to-powerpoint'],
   },
 ]
 
@@ -69,7 +69,7 @@ export function SiteHeader({
   onNavigate,
   onSelectTool,
 }: SiteHeaderProps) {
-  const [openMenu, setOpenMenu] = useState<'convert' | 'all' | null>(null)
+  const [openMenu, setOpenMenu] = useState<'convert' | 'image' | 'all' | null>(null)
   const [mobileOpen, setMobileOpen] = useState(false)
   const navRef = useRef<HTMLDivElement | null>(null)
 
@@ -232,43 +232,43 @@ export function SiteHeader({
           'div',
           {
             className: 'relative',
-            onMouseEnter: () => setOpenMenu('all'),
+            onMouseEnter: () => setOpenMenu('image'),
             onMouseLeave: () => setOpenMenu(null),
           },
           React.createElement(
             'button',
             {
               type: 'button',
-              onClick: () => setOpenMenu(openMenu === 'all' ? null : 'all'),
-              'aria-expanded': openMenu === 'all',
+              onClick: () => setOpenMenu(openMenu === 'image' ? null : 'image'),
+              'aria-expanded': openMenu === 'image',
               className: cn(
                 'inline-flex items-center gap-1 rounded-lg px-3 py-2 text-xs font-bold tracking-wider transition-colors hover:bg-accent hover:text-primary',
-                openMenu === 'all' ? 'bg-accent text-primary' : 'text-foreground',
+                openMenu === 'image' ? 'bg-accent text-primary' : 'text-foreground',
               ),
             },
-            'ALL TOOLS',
+            'IMAGE TOOLS',
             React.createElement(ChevronDown, {
               className: cn(
                 'size-3.5 transition-transform duration-200',
-                openMenu === 'all' ? 'rotate-180' : '',
+                openMenu === 'image' ? 'rotate-180' : '',
               ),
               'aria-hidden': 'true',
             }),
           ),
-          openMenu === 'all'
+          openMenu === 'image'
             ? React.createElement(
                 'div',
                 {
                   className:
-                    'absolute right-0 top-full w-[780px] pt-2 animate-in fade-in slide-in-from-top-1 duration-150',
+                    'absolute left-0 top-full w-[460px] pt-2 animate-in fade-in slide-in-from-top-1 duration-150',
                 },
                 React.createElement(
                   'div',
                   {
                     className:
-                      'grid grid-cols-4 gap-4 rounded-2xl border border-border bg-card p-5 shadow-xl',
+                      'grid grid-cols-2 gap-4 rounded-2xl border border-border bg-card p-4 shadow-xl',
                   },
-                  ALL_TOOLS_GROUPS.map((group) =>
+                  IMAGE_GROUPS.map((group) =>
                     React.createElement(
                       'div',
                       { key: group.title, className: 'flex flex-col gap-1' },
@@ -287,76 +287,135 @@ export function SiteHeader({
               )
             : null,
         ),
-      ),
-      React.createElement(
-        'div',
-        { className: 'flex items-center gap-2' },
         React.createElement(
-          'span',
-          {
-            className:
-              'hidden items-center gap-1.5 rounded-full bg-success/10 px-3 py-1.5 text-xs font-medium text-success xl:inline-flex',
-          },
-          React.createElement(ShieldCheck, { className: 'size-3.5', 'aria-hidden': 'true' }),
-          'Local processing',
-        ),
-        !isHome
-          ? React.createElement(
-              'button',
-              {
-                type: 'button',
-                onClick: () => navigateToCategory('all'),
-                className:
-                  'inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted lg:hidden',
-              },
-              React.createElement(LayoutGrid, { className: 'size-3.5', 'aria-hidden': 'true' }),
-              'All Tools',
-            )
-          : null,
-        React.createElement(ThemeToggle, null),
-        React.createElement(
-          'button',
-          {
-            type: 'button',
-            onClick: () => setMobileOpen(!mobileOpen),
-            'aria-label': 'Toggle tools menu',
-            'aria-expanded': mobileOpen,
-            className:
-              'inline-flex size-9 items-center justify-center rounded-lg border border-border bg-card text-foreground hover:bg-muted lg:hidden',
-          },
-          mobileOpen
-            ? React.createElement(X, { className: 'size-4' })
-            : React.createElement(Menu, { className: 'size-4' }),
-        ),
-      ),
-    ),
-    mobileOpen
-      ? React.createElement(
           'div',
           {
-            className:
-              'max-h-[80vh] overflow-y-auto border-t border-border bg-card px-4 py-4 shadow-xl lg:hidden',
+            className: 'relative',
+            onMouseEnter: () => setOpenMenu('all'),
+            onMouseLeave: () => setOpenMenu(null),
           },
           React.createElement(
-            'div',
-            { className: 'grid gap-5 sm:grid-cols-2' },
-            ALL_TOOLS_GROUPS.map((group) =>
-              React.createElement(
-                'div',
-                { key: group.title, className: 'flex flex-col gap-1' },
-                React.createElement(
-                  'p',
-                  {
-                    className:
-                      'px-2.5 pb-1 text-[11px] font-bold tracking-wider text-muted-foreground',
-                  },
-                  group.title,
-                ),
-                group.ids.map((id) => renderToolButton(id)),
-              ),
-            ),
-          ),
-        )
-      : null,
-  )
+            'button',
+            {
+              type: 'button',
+              onClick: () => setOpenMenu(openMenu === 'all' ? null : 'all'),
+              'aria-expanded': openMenu === 'all',
+className: cn(
+'inline-flex items-center gap-1 rounded-lg px-3 py-2 text-xs font-bold tracking-wider transition-colors hover:bg-accent hover:text-primary',
+openMenu === 'all' ? 'bg-accent text-primary' : 'text-foreground',
+),
+},
+'ALL TOOLS',
+React.createElement(ChevronDown, {
+className: cn(
+'size-3.5 transition-transform duration-200',
+openMenu === 'all' ? 'rotate-180' : '',
+),
+'aria-hidden': 'true',
+}),
+),
+openMenu === 'all'
+? React.createElement(
+'div',
+{
+className:
+'absolute right-0 top-full w-[780px] pt-2 animate-in fade-in slide-in-from-top-1 duration-150',
+},
+React.createElement(
+'div',
+{
+className:
+'grid grid-cols-4 gap-4 rounded-2xl border border-border bg-card p-5 shadow-xl',
+},
+ALL_TOOLS_GROUPS.map((group) =>
+React.createElement(
+'div',
+{ key: group.title, className: 'flex flex-col gap-1' },
+React.createElement(
+'p',
+{
+className:
+'px-2.5 pb-1.5 text-[11px] font-bold tracking-wider text-muted-foreground',
+},
+group.title,
+),
+group.ids.map((id) => renderToolButton(id)),
+),
+),
+),
+)
+: null,
+),
+),
+React.createElement(
+'div',
+{ className: 'flex items-center gap-2' },
+React.createElement(
+'span',
+{
+className:
+'hidden items-center gap-1.5 rounded-full bg-success/10 px-3 py-1.5 text-xs font-medium text-success xl:inline-flex',
+},
+React.createElement(ShieldCheck, { className: 'size-3.5', 'aria-hidden': 'true' }),
+'Local processing',
+),
+!isHome
+? React.createElement(
+'button',
+{
+type: 'button',
+onClick: () => navigateToCategory('all'),
+className:
+'inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted lg:hidden',
+},
+React.createElement(LayoutGrid, { className: 'size-3.5', 'aria-hidden': 'true' }),
+'All Tools',
+)
+: null,
+React.createElement(ThemeToggle, null),
+React.createElement(
+'button',
+{
+type: 'button',
+onClick: () => setMobileOpen(!mobileOpen),
+'aria-label': 'Toggle tools menu',
+'aria-expanded': mobileOpen,
+className:
+'inline-flex size-9 items-center justify-center rounded-lg border border-border bg-card text-foreground hover:bg-muted lg:hidden',
+},
+mobileOpen
+? React.createElement(X, { className: 'size-4' })
+: React.createElement(Menu, { className: 'size-4' }),
+),
+),
+),
+mobileOpen
+? React.createElement(
+'div',
+{
+className:
+'max-h-[80vh] overflow-y-auto border-t border-border bg-card px-4 py-4 shadow-xl lg:hidden',
+},
+React.createElement(
+'div',
+{ className: 'grid gap-5 sm:grid-cols-2' },
+ALL_TOOLS_GROUPS.map((group) =>
+React.createElement(
+'div',
+{ key: group.title, className: 'flex flex-col gap-1' },
+React.createElement(
+'p',
+{
+className:
+'px-2.5 pb-1 text-[11px] font-bold tracking-wider text-muted-foreground',
+},
+group.title,
+),
+group.ids.map((id) => renderToolButton(id)),
+),
+),
+),
+)
+: null,
+)
 }
