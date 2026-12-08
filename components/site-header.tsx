@@ -20,6 +20,7 @@ const DIRECT_LINKS = [
   { id: 'merge-pdf', label: 'MERGE PDF' },
   { id: 'split-pdf', label: 'SPLIT PDF' },
   { id: 'compress-pdf', label: 'COMPRESS PDF' },
+  { id: 'resize-image', label: 'IMAGE TOOLS' },
 ]
 
 const CONVERT_GROUPS = [
@@ -30,6 +31,17 @@ const CONVERT_GROUPS = [
   {
     title: 'CONVERT FROM PDF',
     ids: ['pdf-to-jpg', 'pdf-to-powerpoint'],
+  },
+]
+
+const IMAGE_GROUPS = [
+  {
+    title: 'EDIT & OPTIMIZE IMAGES',
+    ids: ['resize-image', 'compress-image-20kb-50kb'],
+  },
+  {
+    title: 'IMAGE & PDF CONVERSION',
+    ids: ['jpg-to-pdf', 'pdf-to-jpg', 'scan-pdf'],
   },
 ]
 
