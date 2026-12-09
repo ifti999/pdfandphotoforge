@@ -5,7 +5,7 @@ import { TOOLS } from '@/lib/tools'
 export const dynamic = 'force-static'
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://www.pdfandphotoforge.com'
+  const baseUrl = 'https://pdfandphotoforge.com'
   const lastModified = new Date()
 
   const staticRoutes: MetadataRoute.Sitemap = [
