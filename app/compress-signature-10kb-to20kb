@@ -1,0 +1,98 @@
+import type { Metadata } from 'next';
+import SignaturePhotoResizer from '@/components/SignaturePhotoResizer';
+
+export const metadata: Metadata = {
+  title: 'Compress Signature (10KB–20KB) & Passport Photo (20KB–50KB) | PDF&PhotoForge',
+  description:
+    'Resize and compress signatures (10KB-20KB) and passport photos (20KB-50KB) for SSC, UPSC, IBPS, and online forms. 100% private in-browser tool—files never leave your device.',
+  alternates: {
+    canonical: 'https://pdfandphotoforge.com',
+  },
+};
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'How do I compress a signature between 10KB and 20KB for online forms?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Upload your signature image, click the Signature (10–20KB) preset, and click Resize & Compress. The tool sets dimensions to 140x60 pixels, whitens the paper background, and compresses the JPG under 20KB.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Are my passport photo and signature uploaded to a server?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'No. PDF&PhotoForge runs 100% locally in your browser using HTML5 Canvas. Your personal photos and signatures never leave your device.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Does this work for SSC, UPSC, IBPS, and NTA portals?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Yes. Use the one-click presets for 20KB–50KB passport photos and 10KB–20KB signatures, or customize pixel dimensions and KB limits for any form.',
+      },
+    },
+  ],
+};
+
+export default function CompressSignaturePage() {
+  return (
+    <main className="max-w-3xl mx-auto px-4 py-10">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
+
+      <div className="text-center mb-8">
+        <span className="inline-block bg-emerald-50 text-emerald-700 text-xs font-semibold px-3 py-1 rounded-full mb-3">
+          100% In-Browser • Files Never Leave Your Device
+        </span>
+        <h1 className="text-3xl font-bold text-slate-900">
+          Compress Signature (10KB–20KB) & Passport Photo (20KB–50KB)
+        </h1>
+        <p className="text-slate-600 mt-2">
+          Instant exam-ready photo and signature resizing for SSC, UPSC, IBPS, NTA, and passport portals.
+        </p>
+      </div>
+
+      {/* Client-Side Interactive Tool */}
+      <SignaturePhotoResizer />
+
+      {/* SEO How-To & FAQ Section */}
+      <section className="mt-12 space-y-8 text-slate-700">
+        <div>
+          <h2 className="text-xl font-bold text-slate-900 mb-3">How to Resize Photo & Signature Online</h2>
+          <ol className="list-decimal list-inside space-y-2">
+            <li>Upload your scanned signature or passport photo (JPG, PNG, or WebP).</li>
+            <li>Choose a one-click preset (<strong>Signature 10–20KB</strong> or <strong>Passport Photo 20–50KB</strong>) or enter custom pixels.</li>
+            <li>Click <strong>Resize & Compress</strong> and download your ready-to-upload JPG file.</li>
+          </ol>
+        </div>
+
+        <div>
+          <h2 className="text-xl font-bold text-slate-900 mb-3">Frequently Asked Questions</h2>
+          <div className="space-y-4">
+            <div>
+              <h3 className="font-semibold text-slate-900">How do I compress a signature between 10KB and 20KB?</h3>
+              <p className="text-sm mt-1">
+                Select the Signature preset (140×60 px) and enable background whitening. Our tool automatically adjusts JPG quality to stay safely between 10KB and 20KB.
+              </p>
+            </div>
+            <div>
+              <h3 className="font-semibold text-slate-900">Is my photo uploaded to any server?</h3>
+              <p className="text-sm mt-1">
+                No. All resizing and compression happen directly inside your browser memory. Nothing is sent over the internet.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}
