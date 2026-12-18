@@ -26,7 +26,7 @@ export async function generateMetadata({
 
   return {
     title: seo.seoTitle,
-    description: `${tool.description} Runs 100% locally in your web browser with zero server uploads, no watermarks, and no daily limits.`,
+    description: `${tool.description} Runs locally in your web browser with zero server uploads, no watermarks, and no daily limits.`,
     keywords: seo.keywords,
     alternates: {
       canonical: `/tools/${tool.id}/`,
@@ -91,12 +91,15 @@ export default async function ToolSlugPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
+
+      {/* Interactive Tool Workspace */}
       <ToolPageClient slug={tool.id} />
 
-      <section className="mx-auto max-w-4xl px-6 pb-16 pt-6 text-muted-foreground">
+      {/* Rich Editorial Guide & Technical Documentation */}
+      <article className="mx-auto max-w-4xl px-6 pb-16 pt-6 text-muted-foreground">
         <div className="rounded-2xl border border-border/60 bg-card/60 p-6 sm:p-8">
           <h2 className="text-xl font-bold text-foreground sm:text-2xl">
-            About {tool.name} — Private Client-Side Processing
+            What Is {tool.name} and When Should You Use It?
           </h2>
           <p className="mt-3 text-sm leading-relaxed sm:text-base">
             {seo.overview}
@@ -112,6 +115,24 @@ export default async function ToolSlugPage({
           </ol>
 
           <h2 className="mt-8 text-xl font-bold text-foreground sm:text-2xl">
+            Privacy, File Limits &amp; Output Quality
+          </h2>
+          <ul className="mt-4 list-disc space-y-2 pl-6 text-sm leading-relaxed sm:text-base">
+            <li>
+              <strong className="text-foreground">Local Browser Execution:</strong>{' '}
+              Your files are processed directly inside your device&apos;s memory using client-side web technologies—no documents are uploaded to external storage servers.
+            </li>
+            <li>
+              <strong className="text-foreground">Clean, Unbranded Output:</strong>{' '}
+              Exported files contain zero added watermarks, banners, or locked restrictions.
+            </li>
+            <li>
+              <strong className="text-foreground">Recommended File Sizes:</strong>{' '}
+              Works smoothly on desktop and mobile browsers for standard documents and photos up to 50MB–100MB depending on available device RAM.
+            </li>
+          </ul>
+
+          <h2 className="mt-8 text-xl font-bold text-foreground sm:text-2xl">
             Frequently Asked Questions
           </h2>
           <div className="mt-4 space-y-4">
@@ -124,6 +145,15 @@ export default async function ToolSlugPage({
                 <p className="mt-1.5 text-sm leading-relaxed">{faq.answer}</p>
               </div>
             ))}
+          </div>
+
+          <div className="mt-8 rounded-xl border border-primary/20 bg-primary/5 p-4 text-sm">
+            <strong className="text-foreground">Need more detailed walkthroughs?</strong>{' '}
+            Visit our{' '}
+            <Link href="/guides/" className="font-medium text-primary underline">
+              Step-by-Step PDF &amp; Photo Guides
+            </Link>{' '}
+            for tutorials on optimizing exam photos (20KB–50KB), shrinking PDFs without losing sharpness, and managing sensitive documents offline.
           </div>
         </div>
 
@@ -146,7 +176,7 @@ export default async function ToolSlugPage({
             ))}
           </div>
         </div>
-      </section>
+      </article>
     </>
   )
 }
